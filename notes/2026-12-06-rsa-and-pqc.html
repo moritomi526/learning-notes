@@ -38,6 +38,70 @@
       <p>鍵は2つで1組です。公開鍵は、相手に渡したり、公開したりしてよい鍵です。公開鍵で暗号化したデータは、対になる秘密鍵でしか元に戻せません。</p>
       <p>手紙にたとえると、公開鍵は誰でも掛けられる南京錠、秘密鍵はその錠を開ける鍵です。南京錠を掛けた箱は、鍵を持つ人だけが開けられます。</p>
       <p>向きを変えると、署名になります。秘密鍵で作った署名は、公開鍵を使って、その秘密鍵の持ち主が作ったものだと確かめられます。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 820" role="img" aria-labelledby="rsa-fig-lock">
+          <text class="kicker" x="16" y="24">手紙にたとえると</text>
+
+          <rect class="box" x="16" y="40" width="328" height="236" rx="16"/>
+          <g class="icon" transform="translate(30,52)">
+            <circle cx="12" cy="8" r="6"/>
+            <path d="M2 28c1.4-8 5-11 10-11s8.6 3 10 11"/>
+          </g>
+          <text class="t" x="64" y="76">受信者</text>
+          <text class="muted" x="150" y="76">鍵の持ち主</text>
+
+          <rect class="box-accent" x="28" y="96" width="304" height="78" rx="12"/>
+          <g class="icon icon-accent" transform="translate(44,114)">
+            <rect x="3" y="11" width="18" height="13" rx="2"/>
+            <path d="M7 11V8a5 5 0 0 1 10 0v3"/>
+          </g>
+          <text class="t" x="82" y="130">公開鍵は南京錠</text>
+          <text class="muted" x="82" y="156">誰でも掛けられる</text>
+
+          <rect class="box-warn" x="28" y="184" width="304" height="78" rx="12"/>
+          <g transform="translate(40,198)">
+            <circle cx="9" cy="11" r="8" fill="none" stroke="var(--warn)" stroke-width="2.4"/>
+            <circle cx="9" cy="11" r="3" fill="none" stroke="var(--warn)" stroke-width="2"/>
+            <rect x="16" y="9" width="18" height="4" rx="1" fill="var(--warn)"/>
+            <rect x="27" y="13" width="3.2" height="8" rx="0.8" fill="var(--warn)"/>
+            <rect x="32" y="13" width="3.2" height="5.5" rx="0.8" fill="var(--warn)"/>
+          </g>
+          <text class="t" x="90" y="218">秘密鍵は開ける鍵</text>
+          <text class="muted" x="90" y="244">自分だけが持つ</text>
+
+          <line class="arrow" x1="48" y1="288" x2="48" y2="316"/>
+          <polygon class="arrow-head" points="48,328 41,316 55,316"/>
+          <text class="body" x="68" y="318">南京錠を渡す</text>
+
+          <rect class="box" x="16" y="344" width="328" height="124" rx="16"/>
+          <g class="icon" transform="translate(30,358)">
+            <rect x="2" y="7" width="22" height="15" rx="2"/>
+            <path d="M3 8.5L13 16L23 8.5"/>
+          </g>
+          <text class="t" x="64" y="380">送信者</text>
+          <text class="body" x="32" y="418">手紙を箱に入れる</text>
+          <text class="body" x="32" y="448">南京錠を掛ける</text>
+
+          <line class="arrow" x1="48" y1="480" x2="48" y2="508"/>
+          <polygon class="arrow-head" points="48,520 41,508 55,508"/>
+          <text class="body" x="68" y="510">掛けた箱を送る</text>
+
+          <rect class="box" x="16" y="536" width="328" height="124" rx="16"/>
+          <g class="icon" transform="translate(30,550)">
+            <circle cx="12" cy="8" r="6"/>
+            <path d="M2 28c1.4-8 5-11 10-11s8.6 3 10 11"/>
+          </g>
+          <text class="t" x="64" y="574">受信者</text>
+          <text class="body" x="32" y="612">秘密鍵で開ける</text>
+          <text class="body" x="32" y="642">持ち主だけが読める</text>
+
+          <rect class="box-accent" x="16" y="676" width="328" height="124" rx="16"/>
+          <text class="t" x="32" y="712">署名は向きが逆</text>
+          <text class="body" x="32" y="746">秘密鍵で作り、公開鍵で確認</text>
+          <text class="muted" x="32" y="776">持ち主が作ったと分かる</text>
+        </svg>
+        <figcaption id="rsa-fig-lock">図. 公開鍵は誰でも掛けられる南京錠、秘密鍵はその錠を開ける鍵です。署名は向きを逆にします。</figcaption>
+      </figure>
 
       <h2 id="primes">鍵は素数？</h2>
       <p>いいえ。素数なのは p と q だけです。</p>
@@ -81,6 +145,76 @@
       <div class="math-display">$$65^{17} \bmod 3233 = 2790$$</div>
       <p>復号は、暗号文 2790 を秘密鍵 2753 乗し、再び 3233 で割った余りです。元の 65 に戻ります。</p>
       <div class="math-display">$$2790^{2753} \bmod 3233 = 65$$</div>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 1180" role="img" aria-labelledby="rsa-fig-numbers">
+          <text class="kicker" x="16" y="24">実際の鍵とは桁が違う</text>
+
+          <rect class="box" x="16" y="40" width="148" height="100" rx="14"/>
+          <text class="muted center" x="90" y="66">素数 p</text>
+          <text class="num center mid" x="90" y="104">61</text>
+          <text class="t center mid" x="180" y="96">×</text>
+          <rect class="box" x="196" y="40" width="148" height="100" rx="14"/>
+          <text class="muted center" x="270" y="66">素数 q</text>
+          <text class="num center mid" x="270" y="104">53</text>
+
+          <line class="arrow" x1="180" y1="152" x2="180" y2="172"/>
+          <polygon class="arrow-head" points="180,184 173,172 187,172"/>
+
+          <rect class="box" x="16" y="196" width="148" height="120" rx="14"/>
+          <text class="small center" x="90" y="220">n = p×q</text>
+          <text class="num center mid" x="90" y="248">3233</text>
+          <text class="small center" x="90" y="300">素数ではない</text>
+          <rect class="box" x="196" y="196" width="148" height="120" rx="14"/>
+          <text class="small center" x="270" y="220">(p−1)(q−1)</text>
+          <text class="num center mid" x="270" y="266">3120</text>
+
+          <line class="arrow" x1="180" y1="328" x2="180" y2="348"/>
+          <polygon class="arrow-head" points="180,360 173,348 187,348"/>
+
+          <rect class="box-accent" x="16" y="372" width="148" height="100" rx="14"/>
+          <text class="muted center" x="90" y="398">公開指数 e</text>
+          <text class="num center mid" x="90" y="436">17</text>
+          <text class="t center mid" x="180" y="428">→</text>
+          <rect class="box-warn" x="196" y="372" width="148" height="100" rx="14"/>
+          <text class="muted center" x="270" y="398">秘密鍵 d</text>
+          <text class="num center mid" x="270" y="436">2753</text>
+
+          <rect class="box-accent" x="16" y="488" width="328" height="78" rx="14"/>
+          <text class="body center" x="180" y="520">17×2753 = 46801</text>
+          <text class="muted center" x="180" y="548">3120×15+1 と一致</text>
+
+          <rect class="box-accent" x="16" y="582" width="160" height="112" rx="14"/>
+          <text class="t center" x="96" y="622">公開する</text>
+          <text class="body center" x="96" y="656">(3233, 17)</text>
+          <rect class="box-warn" x="184" y="582" width="160" height="112" rx="14"/>
+          <text class="t center" x="264" y="616">隠す</text>
+          <text class="body center" x="264" y="648">d = 2753</text>
+          <text class="muted center" x="264" y="674">p と q も</text>
+
+          <text class="kicker" x="16" y="730">暗号化して、復号する</text>
+
+          <rect class="box-accent" x="80" y="748" width="200" height="92" rx="16"/>
+          <text class="num center mid" x="180" y="784">65</text>
+          <text class="muted center" x="180" y="820">メッセージ</text>
+
+          <line class="arrow" x1="48" y1="856" x2="48" y2="884"/>
+          <polygon class="arrow-head" points="48,896 41,884 55,884"/>
+          <text class="body" x="68" y="886">17乗し、3233で割る</text>
+
+          <rect class="box-solid" x="80" y="908" width="200" height="92" rx="16"/>
+          <text class="num-on center mid" x="180" y="944">2790</text>
+          <text class="on-sm center" x="180" y="980">暗号文</text>
+
+          <line class="arrow" x1="48" y1="1016" x2="48" y2="1044"/>
+          <polygon class="arrow-head" points="48,1056 41,1044 55,1044"/>
+          <text class="body" x="68" y="1046">2753乗し、3233で割る</text>
+
+          <rect class="box-accent" x="80" y="1068" width="200" height="92" rx="16"/>
+          <text class="num center mid" x="180" y="1104">65</text>
+          <text class="muted center" x="180" y="1140">元に戻る</text>
+        </svg>
+        <figcaption id="rsa-fig-numbers">図. 小さな例です。p = 61、q = 53 から鍵を作り、65 が 2790 を経て 65 に戻ります。</figcaption>
+      </figure>
 
       <section class="calc" aria-labelledby="calc-heading">
         <h3 id="calc-heading">手元で計算する</h3>
@@ -103,6 +237,41 @@
 
       <h2 id="quantum">量子コンピュータの脅威</h2>
       <p>十分に大きい量子コンピュータで、ショア（Shor）のアルゴリズムを動かすと、素因数分解を速く実行できます。楕円曲線暗号にも、同じ弱点があります。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 700" role="img" aria-labelledby="rsa-fig-quantum">
+          <text class="kicker" x="16" y="26">なぜ安全で、何が破るか</text>
+
+          <rect class="box" x="16" y="44" width="328" height="400" rx="16"/>
+          <text class="t" x="32" y="80">いまの計算機</text>
+          <text class="muted" x="32" y="108">p と q を探す手間</text>
+
+          <rect class="box" x="28" y="128" width="304" height="92" rx="12"/>
+          <text class="kicker" x="44" y="156">この例</text>
+          <text class="t" x="44" y="184">n = 3233</text>
+          <text class="muted" x="44" y="208">大きな鍵とは手間が違う</text>
+
+          <rect class="box" x="28" y="232" width="304" height="92" rx="12"/>
+          <text class="kicker" x="44" y="260">RSA-250</text>
+          <text class="t" x="44" y="288">250桁</text>
+          <text class="muted" x="44" y="312">2020年、膨大な計算量で分解</text>
+
+          <rect class="box-accent" x="28" y="336" width="304" height="92" rx="12"/>
+          <text class="kicker" x="44" y="364">2048ビット</text>
+          <text class="t" x="44" y="392">約617桁</text>
+          <text class="muted" x="44" y="416">いまの標準</text>
+
+          <line class="arrow" x1="48" y1="460" x2="48" y2="496"/>
+          <polygon class="arrow-head" points="48,508 41,496 55,496"/>
+          <text class="body" x="68" y="482">十分に大きい</text>
+          <text class="body" x="68" y="508">量子コンピュータなら</text>
+
+          <rect class="box-warn" x="16" y="528" width="328" height="148" rx="16"/>
+          <text class="t" x="32" y="568">ショアのアルゴリズム</text>
+          <text class="body" x="32" y="604">素因数分解を速く実行できる</text>
+          <text class="body" x="32" y="638">楕円曲線暗号も、同じ弱点</text>
+        </svg>
+        <figcaption id="rsa-fig-quantum">図. 大きな数の素因数分解は手間がかかります。十分に大きい量子コンピュータとショアのアルゴリズムは、それを速く実行します。</figcaption>
+      </figure>
 
       <h2 id="pqc">耐量子暗号（PQC）</h2>
       <p>耐量子暗号（PQC、Post-Quantum Cryptography）は、効率のよい量子アルゴリズムが知られていない数学の問題を、安全性の根拠にします。中心になるのは、格子問題です。</p>
@@ -114,6 +283,48 @@
         <p>harvest now, decrypt later（今盗んで、将来解く）。</p>
       </div>
       <p>カルテやゲノム情報のように、何十年も保護が必要なデータは、早めに移行します。いま主流の移行はハイブリッドです。これまでの RSA や楕円曲線暗号と、耐量子暗号を一緒に使います。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 980" role="img" aria-labelledby="rsa-fig-pqc">
+          <text class="kicker" x="16" y="26">耐量子暗号への移行</text>
+
+          <rect class="box" x="16" y="42" width="328" height="248" rx="16"/>
+          <text class="t" x="32" y="76">今盗んで、将来解く</text>
+          <rect class="box" x="28" y="94" width="304" height="52" rx="12"/>
+          <text class="body" x="44" y="128">今：暗号通信を保存する</text>
+          <line class="arrow" x1="180" y1="154" x2="180" y2="166"/>
+          <polygon class="arrow-head" points="180,176 173,166 187,166"/>
+          <rect class="box-warn" x="28" y="182" width="304" height="84" rx="12"/>
+          <text class="body" x="44" y="214">将来：まとめて復号する</text>
+          <text class="small" x="44" y="246">harvest now, decrypt later</text>
+
+          <rect class="box-accent" x="16" y="306" width="328" height="118" rx="16"/>
+          <text class="t" x="32" y="342">何十年も守るデータ</text>
+          <text class="body" x="32" y="376">カルテやゲノム情報</text>
+          <text class="body" x="32" y="406">早めに移行する</text>
+
+          <rect class="box" x="16" y="440" width="328" height="318" rx="16"/>
+          <text class="t" x="32" y="476">ハイブリッド</text>
+          <text class="muted" x="32" y="504">いま主流。一緒に使う</text>
+          <rect class="box" x="28" y="520" width="304" height="78" rx="12"/>
+          <text class="kicker" x="44" y="550">これまでの方式</text>
+          <text class="body" x="44" y="578">RSA と楕円曲線暗号</text>
+          <text class="t center" x="180" y="626">＋</text>
+          <rect class="box-accent" x="28" y="642" width="304" height="100" rx="12"/>
+          <text class="kicker" x="44" y="670">耐量子暗号</text>
+          <text class="body" x="44" y="698">中心は格子問題</text>
+          <text class="muted" x="44" y="724">効率のよい解法は知られていない</text>
+
+          <rect class="box-accent" x="16" y="774" width="328" height="180" rx="16"/>
+          <text class="t" x="32" y="810">NISTが2024年に標準化</text>
+          <text class="body" x="32" y="848">鍵交換 ML-KEM</text>
+          <text class="small" x="200" y="848">旧称 Kyber</text>
+          <text class="body" x="32" y="882">署名 ML-DSA</text>
+          <text class="small" x="176" y="882">旧称 Dilithium</text>
+          <text class="body" x="32" y="916">署名 SLH-DSA</text>
+          <text class="small" x="196" y="916">旧称 SPHINCS+</text>
+        </svg>
+        <figcaption id="rsa-fig-pqc">図. 今保存して将来解く攻撃に備え、長く守るデータは、従来の暗号と耐量子暗号を一緒に使って早めに移します。</figcaption>
+      </figure>
 
       <h2 id="summary">まとめ</h2>
       <ul>
