@@ -499,3 +499,179 @@ code {
     transition: none !important;
   }
 }
+
+/* Slide-style diagrams. Colors follow the page theme. */
+.figure {
+  margin: 1.15rem 0 1.4rem;
+  padding: 0.7rem 0.35rem 0.65rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.figure figcaption {
+  margin: 0.55rem 0.4rem 0.15rem;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.diagram {
+  color: var(--ink);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic Medium", "Yu Gothic", "YuGothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", "Source Han Sans JP", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+}
+
+.diagram text {
+  font-family: inherit;
+}
+
+.diagram .box {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.diagram .box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.diagram .box-solid {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.diagram .box-warn {
+  fill: var(--warn);
+  fill-opacity: 0.14;
+  stroke: var(--warn);
+  stroke-width: 2;
+}
+
+.diagram .badge {
+  fill: var(--accent);
+}
+
+.diagram .badge-warn {
+  fill: var(--warn);
+}
+
+.diagram .kicker {
+  fill: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.diagram .t {
+  fill: currentColor;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.diagram .body {
+  fill: currentColor;
+  font-size: 20px;
+}
+
+.diagram .muted {
+  fill: var(--muted);
+  font-size: 18px;
+}
+
+.diagram .small {
+  fill: var(--muted);
+  font-size: 16px;
+}
+
+.diagram .num {
+  fill: currentColor;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.diagram .num-on {
+  fill: var(--on-accent);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.diagram .on {
+  fill: var(--on-accent);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.diagram .on-sm {
+  fill: var(--on-accent);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.diagram .warn {
+  fill: var(--warn);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.diagram .center {
+  text-anchor: middle;
+}
+
+.diagram .mid {
+  dominant-baseline: central;
+}
+
+.diagram .arrow {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.diagram .arrow-head {
+  fill: var(--accent);
+}
+
+.diagram .arrow-warn {
+  stroke: var(--warn);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.diagram .arrow-head-warn {
+  fill: var(--warn);
+}
+
+.diagram .rule {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.diagram .icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diagram .icon-accent {
+  stroke: var(--accent);
+}
+
+.diagram .icon-warn {
+  stroke: var(--warn);
+}
+
+.diagram .icon-on {
+  stroke: var(--on-accent);
+}
