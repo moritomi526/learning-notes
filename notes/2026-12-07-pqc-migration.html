@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>耐量子暗号の移行の流れ｜学習ノート</title>
+  <meta name="description" content="2026年11月末からの耐量子暗号のニュースを、格子暗号の論文、米国の移行勧告、Cloudflareの期限、日本のCRYPTRECに分けて整理する。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e5b4a'/%3E%3Cpath d='M4 4.5h8M4 8h8M4 11.5h5' stroke='%23f7fffc' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="../index.html">← 学習ノートへ</a>
+    <article class="note">
+      <header>
+        <h1>耐量子暗号の移行の流れ</h1>
+        <div class="meta">
+          <time datetime="2026-12-07">2026年12月7日</time>
+          <ul class="tags" aria-label="タグ">
+            <li>暗号</li>
+            <li>耐量子暗号</li>
+            <li>医療データ</li>
+          </ul>
+        </div>
+      </header>
+      <p class="note-lead">2026年11月末から12月はじめに、耐量子暗号への移行を急ぐニュースが続きました。格子暗号の新しい研究と、移行を急げという政府の勧告は、出典では別の話として書かれています。ここでは、その区別を残したまま整理します。</p>
+      <div class="callout">
+        <p>日付、数字、評価は、末尾の出典にあるものだけを使っています。出典になかったことは、その場でそう書きます。</p>
+      </div>
+
+      <h2 id="why">なぜこのテーマか</h2>
+      <p>この節は、出典の要約ではなく、このノートを書いた理由です。</p>
+      <p>カルテやゲノム情報は、何十年も秘密にしておく種類のデータです。TRE（信頼できる研究環境。データを外に持ち出さず、決めたルールの中で研究に使う仕組み）を設計するとき、通信や保存に使う暗号を、いつ、どの方式へ替えるかは、その保護の長さに直結します。</p>
+      <p>計算の背景、公開鍵と秘密鍵、耐量子暗号の名前（ML-KEM、ML-DSA、SLH-DSA）は、前日のノート <a href="2026-12-06-rsa-and-pqc.html">RSA暗号と耐量子暗号</a> にまとめてあります。このノートは、その続きとして、2026年11月末以降の動きだけを見ます。</p>
+
+      <h2 id="paper">11月30日の論文は、何を示したか</h2>
+      <p>gihyo.jp は、Anthropicが2026年11月30日、未公開のClaudeモデルを使った格子暗号の研究論文を4本公表した、と書いています。うち1本が、鍵の共有に使う ML-KEM と、デジタル署名に使う ML-DSA を取り上げています。日付と本数は、この記事によります。MIT Technology Review の12月1日の記事は、同じ発表について、Anthropicの声明を引用しています。</p>
+      <p>格子暗号は、高い次元の空間に点が規則正しく並んだ「格子」の上の計算が難しいことを、安全性の根拠にします。鍵は、その格子の中の通り道を示す秘密の数の列、とMITは説明しています。gihyoの例では、ML-KEMの公開鍵には、秘密の一部を使った計算結果に、小さな誤差を足した値が入っています。その公開された情報から秘密の一部を割り出す問題を、Module-LWE と呼びます。</p>
+      <p>研究チームは、こうした問題の一部を、量子コンピュータで解く新しい手法を提案しました。Anthropicの説明として gihyo が伝えるところでは、実際の暗号よりはるかに大きな規模を想定すると、理論上はこれまでより速く解けます。一方、ML-KEM と ML-DSA が実際に使う設定では、新しい手法のほうが大幅に遅く、今回の検証では実用的な攻撃には結び付きませんでした。</p>
+      <p>MITが引くAnthropicの声明は、次の趣旨です。ML-KEM と ML-DSA の土台になる数学の問題の一部を、これまで知られていた方法より速く解くアルゴリズムを見つけた。ただし、ごく大きな鍵の大きさに限る。結果は、今日のセキュリティシステムに実用上の影響を持たない。今もこの二つは、最も強い公開鍵の方式の部類だと考えている。同時に、両方が頼っている構造付き格子（点が特別な規則で並んだ格子）への長期的な信頼は下がった。将来、そこに弱点が見つかる可能性を示す、限られた合図だと見ている。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 900" role="img" aria-labelledby="pqc-fig-result">
+          <text class="kicker" x="16" y="26">速いのは、巨大な鍵だけ</text>
+
+          <rect class="box" x="16" y="44" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="76">11月30日</text>
+          <text class="t" x="32" y="110">格子暗号の論文</text>
+          <text class="body" x="32" y="148">未公開のClaudeで4本</text>
+          <text class="muted" x="32" y="182">1本が二つの方式</text>
+
+          <line class="arrow" x1="48" y1="224" x2="48" y2="252"/>
+          <polygon class="arrow-head" points="48,264 41,252 55,252"/>
+          <text class="body" x="68" y="256">新しい解き方</text>
+
+          <rect class="box" x="16" y="280" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="316">実際より巨大な規模</text>
+          <text class="body" x="32" y="354">理論上、これまでより速い</text>
+          <text class="muted" x="32" y="388">量子コンピュータが必要</text>
+          <text class="muted" x="32" y="418">ごく大きな鍵に限る</text>
+
+          <rect class="box-warn" x="16" y="464" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="500">実際に使う設定</text>
+          <text class="body" x="32" y="538">新しい手法のほうが遅い</text>
+          <text class="body" x="32" y="572">実用の攻撃にはならず</text>
+          <text class="muted" x="32" y="604">今日のシステムへの影響はない</text>
+
+          <rect class="box-accent" x="16" y="648" width="328" height="220" rx="16"/>
+          <text class="t" x="32" y="684">長期の見方は慎重に</text>
+          <text class="body" x="32" y="722">構造付き格子への信頼</text>
+          <text class="body" x="32" y="756">将来の弱点の、限られた合図</text>
+          <text class="muted" x="32" y="790">今も有力な方式と位置づける</text>
+          <text class="muted" x="32" y="822">移行そのものは続ける</text>
+        </svg>
+        <figcaption id="pqc-fig-result">図. 11月30日の研究です。速いのは実際より巨大な規模の話で、いま使う設定では実用の攻撃になっていません。長期的な見方だけ、より慎重になっています。</figcaption>
+      </figure>
+      <p>Anthropicは、専門家21人の新しいグループ CIRG（Cryptography Incident Review Group）の声明も示しました。MITによると、サイトは記事の前週に公開されて注目されていました。CIRGは、このアルゴリズムは、これまで最良とされた攻撃よりも、はるかに多くの計算を要すると指摘しています。以前の攻撃ですら実用の範囲をはるかに超えており、新しい攻撃の規模は galactic（桁外れ）だと書いています。さらに、大規模な量子計算が必要で、同程度の規模のふつうの計算より、はるかに高価だとしています。</p>
+      <p>CIRGは、近い将来に攻撃が改良されると予想するのは妥当だ、とも書いています。焦点は、その改良が、NIST（米国国立標準技術研究所）の標準や、実用されている構造付き格子を破るコストを、実際に下げるかどうかです。報告された攻撃は、現行のNIST標準を危うくするには遠く及ばない。移行を遅らせると、この新しい攻撃よりずっと少ない量子の計算で破れる、いまの方式に頼り続けることになる、というのがCIRGの結論です。</p>
+      <p>耐量子暗号を開発するPQShieldのアリ・エル＝カファラニ氏は、MITの取材に、理論として重要な結果であり、AIが暗号の分析を速めている例だ、と述べています。同時に、数学と実用上の安全性は分けるべきだ、としています。攻撃には、現実に存在しうるものをはるかに超える大規模な量子コンピュータが必要で、実際のパラメータでは実行できない、という評価です。移行を止める理由にはならない。差し迫った量子のリスクは、いま広く使われているRSAと楕円曲線暗号の側にある、とも述べています。</p>
+      <p>gihyoは、Cloudflareと英国のNCSC（国家サイバーセキュリティセンター）も、運用中の ML-KEM と ML-DSA を脅かすものではないと評価している、と伝えています。NCSCの12月1日の声明は、これまでの指針に沿って移行の準備を続け、優先度の高いシステムやサービスは2031年を目標に移行するよう呼びかけています。</p>
+      <p>gihyoの注では、ML-KEM と ML-DSA が使うのは構造付き格子で、Anthropicは今回の結果を、将来そこに弱点が見つかる限られた手がかりと見ています。残る3本の論文を踏まえると、そうした構造を持たない格子への信頼は、むしろ高まった、とも書いています。Anthropicは今も二つの方式を有力だと挙げ、移行を続けるよう勧めています。移行では複数の方式を組み合わせ、どれかに弱点が見つかったとき、別の方式へすぐに切り替えられるようにする、という勧めです。</p>
+      <div class="callout">
+        <p>NIST自身が、今回の結果を受けて「ML-KEM と ML-DSA は依然として安全」と再確認した、という記述は、読んだ出典にはありませんでした。あるのは、Anthropicが今も有力だと位置づけていること、CIRGが「現行のNIST標準を危うくするには遠く及ばない」と書いていること、CloudflareとNCSCが運用中の方式への脅威ではないと評価していることです。</p>
+      </div>
+
+      <h2 id="dec2">12月2日、移行を急げという動き</h2>
+      <p>ここから先は、11月30日の論文とは別の流れです。gihyoは、二つを無関係だと伝えています。論文が出たのでNSAが勧告した、という順番としては書かれていません。</p>
+      <p>OpenAI、Anthropicなど8社は、2026年12月2日、耐量子暗号への早期移行を促す米政府の指針を強く支持する共同声明を出しました。耐量子暗号は、将来の量子コンピュータに備えた方式で、いまのコンピュータでも使えます。各社は、NISTが標準化した方式への移行を、インターネット全体で進めるため、政府や民間を支援している、と記事は書いています。</p>
+      <p>OpenAIとAnthropicがそれぞれ掲載した声明には、Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI、Oracleの8社が名を連ねています。12月4日の追記では、Anthropicの掲載版には、この8社に加えてMetaの名前もある、とあります。同じ記事の注は、Googleの担当者とCloudflareの投稿履歴には、SpaceXを含む9社の名前がある、とも書いています。SpaceXのイーロン・マスク氏は、声明に加える連絡を見落としていた、と返信した、という伝え方です。このノートでは、OpenAI掲載版の8社を基本にします。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 1040" role="img" aria-labelledby="pqc-fig-rush">
+          <text class="kicker" x="16" y="26">論文とは、別の動き</text>
+
+          <rect class="box" x="16" y="44" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="76">12月2日</text>
+          <text class="t" x="32" y="110">米政府の3機関</text>
+          <text class="body" x="32" y="148">直ちに広くは脅かさない</text>
+          <text class="body" x="32" y="182">それでも更新を急ぐ</text>
+          <text class="muted" x="32" y="214">ONCD、NSA、CISA</text>
+
+          <rect class="box-warn" x="16" y="260" width="328" height="232" rx="16"/>
+          <text class="kicker" x="32" y="292">NSAは同日、別に</text>
+          <text class="t" x="32" y="326">移行を急ぐよう勧告</text>
+          <text class="body" x="32" y="364">英文見出しの語は</text>
+          <text class="body" x="32" y="398">Immediate Transition</text>
+          <text class="body" x="32" y="432">すでに暗号文を収集</text>
+          <text class="muted" x="32" y="464">後から替えても残る</text>
+
+          <rect class="box-accent" x="16" y="508" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="540">同じ12月2日</text>
+          <text class="t" x="32" y="574">8社が指針を支持</text>
+          <text class="body" x="32" y="612">早期の移行を促すもの</text>
+          <text class="muted" x="32" y="644">OpenAI掲載は8社</text>
+
+          <rect class="box" x="16" y="692" width="328" height="312" rx="16"/>
+          <text class="kicker" x="32" y="724">12月5日の補足</text>
+          <text class="t" x="32" y="758">別の弱点の報告</text>
+          <text class="body" x="32" y="796">11月30日の論文とは</text>
+          <text class="body" x="32" y="830">無関係だと説明</text>
+          <text class="body" x="32" y="864">耐量子の標準は</text>
+          <text class="body" x="32" y="898">別の数学が基礎</text>
+          <text class="muted" x="32" y="932">差し迫った脅威ではない</text>
+          <text class="muted" x="32" y="964">自社は2027年上半期へ</text>
+        </svg>
+        <figcaption id="pqc-fig-rush">図. 12月2日の「急げ」は、11月30日の格子の論文とは別だと、12月5日に説明されています。NSAの英文見出しは、直ちに移行する、という語を使っています。</figcaption>
+      </figure>
+      <p>8社が参照したのは、米国家サイバー長官室（ONCD）、NSA（国家安全保障局）、CISA（サイバーセキュリティ・インフラセキュリティ庁）が12月2日に出した共同声明です。3機関によると、米国の先端AI企業が、いま使われている一部の暗号の安全性に影響する発見を報告しました。声明には、企業名も、発見の中身も、対象の方式も書かれていません。</p>
+      <p>米政府は、記事が伝える6月22日付の大統領令で、連邦政府の情報システムを耐量子暗号へ移行し、重要インフラの移行も支援する方針を、すでに示していました。年は記事に書かれていません。今回、3機関は報告した企業と協議し、最近のAIの進展が、これらの暗号を直ちに広く脅かす状況にはない、と評価しています。その一方で、AIの能力が急速に高まっているので、通信網などを守る仕組みの更新を、官民で急ぐ必要がある、としています。</p>
+      <p>3機関の声明とは別に、NSAは同日、米国の国家安全保障システムの所有者、運用者、ベンダーに、耐量子暗号への移行を急ぐよう勧告しました。gihyoが示す英文の見出しは、「NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems」です。直ちに移行する、という語が見出しにあります。本文の日本語は「急ぐよう勧告した」です。</p>
+      <p>NSAが挙げる理由は、攻撃者が将来の解読に備え、暗号化された情報をすでに集めている、ということです。運用者が後から方式を切り替えても、攻撃者の手元には、以前の方式で暗号化されたデータが残ります。</p>
+      <p>NSAは、国家安全保障システムでは、米政府が定めた方式のグループ CNSA 2.0 の導入を優先すべきだ、としています。所有者と運用者には、量子コンピュータに弱い方式を、どの機器で使っているか洗い出し、その結果で移行計画を立てるよう求めています。特に優先するのは、ファームウェア（機器を動かすためのソフトウェア）のデジタル署名と、署名を確かめるときの信頼の起点をハードウェアで持つ仕組みです。調達したあとでは方式を替えにくいことがあり、ハードウェアの交換が必要になることもある、と記事は書いています。</p>
+
+      <h2 id="dec5">12月5日、別の弱点だと説明された</h2>
+      <p>OpenAIとAnthropicは12月5日、12月2日の声明が触れた弱点について、経緯を共同で明らかにしました。gihyoのこの部分は、12月6日の追記です。両社の研究チームは、ここ数カ月、未公開のAIモデルを試す中で、それぞれ、インターネットの安全を支える暗号の一部に弱点を見つけました。内容は速やかに米政府へ報告し、何をいつ公表するかも政府と協議してきた、としています。</p>
+      <p>弱点は、今回調べた方式の数学的な基礎に、当初からあった、と両社は説明しています。NISTが標準化した耐量子暗号は、弱点が見つかった方式とは別の数学に基づくので、今回の発見の影響を受けない、としています。一般の利用者にとって、差し迫った脅威ではない、とも説明しています。そして、11月30日に公表した格子暗号の研究とは無関係だ、としています。</p>
+      <p>両社は、移行を速める米政府の方針を支持しています。自社システムについては、数年先だった完了時期を、2027年上半期に前倒ししました。重要なシステムは、それより早く終える、としています。弱点を見つけた手法と、正確な発見の時期は、公表していません。</p>
+
+      <h2 id="hndl">今集めて、将来解く</h2>
+      <p>英語では harvest now, decrypt later（今集めて、将来解く）と呼ばれます。NSAの説明を、手順にすると次のとおりです。</p>
+      <ul>
+        <li>今、暗号化された通信やデータを、解読できないまま保存する。</li>
+        <li>将来、量子コンピュータなどで、その方式が解けるようになったら、まとめて元に戻す。</li>
+        <li>保存したあとで正規の側が方式を替えても、すでに相手の手元にある分は、古い方式のまま残る。</li>
+      </ul>
+      <p>Cloudflareも、同じ種類のリスクを理由に、まずブラウザとの鍵の共有へ耐量子の方式を入れた、と gihyo は書いています。今の通信が記録され、将来解読される、という備えです。発表の時点で、ブラウザから同社への接続の73%が、従来の方式と耐量子の方式を組み合わせた鍵の共有を使っている、とあります。</p>
+      <p>NSAの文章は、医療データに限った話としては書かれていません。前日のノートで整理した、何十年も守るカルテやゲノムに当てはめると、こう読めます。診療や研究の通信、バックアップ、外部との受け渡しが古い方式のままだと、中身を今は読めなくても、暗号文そのものを残されます。十年後に方式を替えても、残された分は守れません。長く秘密である必要があるデータほど、移行は「破られたあと」では遅くなります。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 860" role="img" aria-labelledby="pqc-fig-hndl">
+          <text class="kicker" x="16" y="26">今集めて、将来解く</text>
+
+          <rect class="box" x="16" y="44" width="328" height="120" rx="16"/>
+          <text class="t" x="32" y="88">今</text>
+          <text class="body" x="32" y="126">暗号文を保存しておく</text>
+
+          <line class="arrow" x1="48" y1="176" x2="48" y2="204"/>
+          <polygon class="arrow-head" points="48,216 41,204 55,204"/>
+          <text class="body" x="68" y="208">将来、まとめて解く</text>
+
+          <rect class="box-warn" x="16" y="232" width="328" height="200" rx="16"/>
+          <text class="t" x="32" y="268">将来</text>
+          <text class="body" x="32" y="306">まとめて復号する</text>
+          <text class="body" x="32" y="340">方式を後から替えても</text>
+          <text class="muted" x="32" y="374">集めた分は、古い方式</text>
+          <text class="small" x="32" y="406">harvest now, decrypt later</text>
+
+          <rect class="box-accent" x="16" y="448" width="328" height="252" rx="16"/>
+          <text class="kicker" x="32" y="480">長く守るデータでは</text>
+          <text class="t" x="32" y="516">カルテやゲノム</text>
+          <text class="body" x="32" y="554">何十年も秘密が要る</text>
+          <text class="body" x="32" y="588">前のノートが接続した点</text>
+          <text class="muted" x="32" y="622">NSAは医療とは</text>
+          <text class="muted" x="32" y="654">書いていない</text>
+          <text class="muted" x="32" y="686">当てはめは、このノート</text>
+        </svg>
+        <figcaption id="pqc-fig-hndl">図. 上二つは、NSAが説明する仕組みです。下は、何十年も守るカルテやゲノムへ、このノートが接続した読み方です。NSAの文章自体は、医療データとは書いていません。</figcaption>
+      </figure>
+
+      <h2 id="cloudflare">Cloudflareは、2027年末へ前倒しした</h2>
+      <p>Cloudflareは12月3日、自社の製品と社内のインフラについて、耐量子暗号への移行を終える目標を、2029年から2027年末へ早めた、と発表しました。前倒しの理由として挙げているのは、ここ数カ月のリスクの分析と、米政府3機関の声明です。</p>
+      <p>同社は当初、鍵の共有を先に替え、接続先を確かめる認証は後回しにする計画でした。将来、証明書を偽造できるようになっても、それだけでは過去の通信は解けない、という判断です。ただ、AIによって暗号の研究が速くなる一方、インターネット全体で認証の方式を替えるには何年もかかりうるとみて、認証の移行も前倒ししました。</p>
+      <p>同じ記事は、Mozillaが12月3日にNSAの勧告を受けて移行を前倒しすると発表したこと、Chromeが2027年3月15日から、認証局の署名鍵の一部を標準の信頼の対象から外す方針を示したことも伝えています。このノートでは、期限の比較と、日本のリストに絞ります。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 900" role="img" aria-labelledby="pqc-fig-dates">
+          <text class="kicker" x="16" y="26">完了の目標時期</text>
+
+          <rect class="box-accent" x="16" y="44" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="76">Cloudflare・12月3日</text>
+          <text class="t" x="32" y="112">2029年を前倒し</text>
+          <text class="num" x="32" y="164">2027年末</text>
+
+          <rect class="box" x="16" y="228" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="260">OpenAIとAnthropic</text>
+          <text class="t" x="32" y="296">自社は2027年上半期</text>
+          <text class="body" x="32" y="334">重要なものはさらに早く</text>
+          <text class="muted" x="32" y="366">数年先の予定だった</text>
+
+          <rect class="box" x="16" y="412" width="328" height="150" rx="16"/>
+          <text class="kicker" x="32" y="444">英国NCSC・12月1日</text>
+          <text class="body" x="32" y="482">優先度の高いシステム</text>
+          <text class="body" x="32" y="516">目標は2031年</text>
+
+          <rect class="box-accent" x="16" y="578" width="328" height="284" rx="16"/>
+          <text class="kicker" x="32" y="610">日本のCRYPTREC</text>
+          <text class="t" x="32" y="646">意見は11月11日まで</text>
+          <text class="body" x="32" y="684">ML-DSAの評価は未了</text>
+          <text class="body" x="32" y="718">改定の中身は未確定</text>
+          <text class="muted" x="32" y="752">募集は10月27日に開始</text>
+          <text class="muted" x="32" y="786">論文より前の手続き</text>
+          <text class="muted" x="32" y="820">反応としては書かれていない</text>
+        </svg>
+        <figcaption id="pqc-fig-dates">図. 完了の目標は、主体によって違います。日本の意見募集は、11月30日の論文より前の10月27日に始まっています。</figcaption>
+      </figure>
+
+      <h2 id="cryptrec">日本のCRYPTRECは、意見を募っていた</h2>
+      <p>総務省、デジタル庁、経済産業省は、CRYPTREC（電子政府で使う暗号を評価するプロジェクト）で、量子コンピュータの進展を踏まえた暗号リストの改定を検討しています。リストの正式な名前は、「電子政府における調達のために参照すべき暗号のリスト（CRYPTREC暗号リスト）」です。</p>
+      <p>報道資料の日付は、令和8年（2026年）10月27日です。意見の募集期間は、同日14時から、同年11月11日24時までです。このノートを書いた12月7日の時点では、募集期間は終わっています。「いま意見を募っている」とは、資料には書かれていません。</p>
+      <p>令和8年3月には、電子政府推奨暗号リストに、「耐量子計算機暗号（PQC）リスト」を追加する改定をしています。そのとき、さらに検討が必要な一部の技術は保留し、検討を続けることにしました。安全性だけでなく、使われ方や普及も横断して見るため、「耐量子計算機暗号（PQC）リスト検討タスクフォース」を置きました。</p>
+      <p>今回意見を求めたのは、改定のイメージです。特に、ML-DSA と SLH-DSA の Category 1・2、つまり ML-DSA-44 と、SLH-DSA の128ビット相当の方式について、利用状況や今後の見込みも踏まえた掲載の考え方と、その理由です。資料は、この二つの安全性の評価が CRYPTREC ではまだ終わっておらず、改定の内容は確定していない、と注意しています。</p>
+      <p>出された意見を踏まえて、改めて CRYPTREC で検討する予定です。その結果と、別途進めている安全性の評価を踏まえて、リストを改定する予定です。</p>
+      <p>募集の開始は10月27日で、11月30日の論文より前です。この意見募集が論文への反応だ、とは資料は書いていません。連絡先の電話番号やメールアドレスは、公開の学習ノートには書きません。</p>
+
+      <h2 id="tommy">トミーの視点</h2>
+      <div class="callout">
+        <p>ここから先は、出典の要約ではありません。医療データとTREの保護を設計する立場からの考察です。出典の主張と、自分の考えを混ぜないように書きます。</p>
+      </div>
+      <p><strong>出典が示していること。</strong> 11月30日の研究は、実際に使う ML-KEM と ML-DSA への実用的な攻撃にはなっていません。構造付き格子を、長期にわたって信頼できるかについては、Anthropic自身が以前より慎重です。それでも、移行は続けるよう勧めています。12月2日の「急げ」は、別の発見を背景にしています。3機関は、直ちに広く脅かす状況にはない、と評価したうえで、更新を急ぐとしています。NSAは、すでに暗号文が集められているから、後から替えても手元の古いデータは残る、と説明しています。Cloudflareの完了目標は2027年末、OpenAIとAnthropicの自社は2027年上半期、英国の優先システムは2031年です。日本のリストは、ML-DSA などの評価が終わる前の意見募集で、期間は11月11日に閉じ、改定はこれからです。</p>
+      <p><strong>そこから考えること。</strong> TREで何十年も置くゲノムやカルテは、通信の途中や保管のコピーとして記録されえます。方式を後から替えても、すでに記録された分は古い方式のままです。移行の計画は、「量子コンピュータがいつ実用になるか」だけではなく、「いま流れているデータを、何年秘密にしておくか」で切ります。複数の方式を組み合わせ、一つに弱点が出たら切り替えられるようにする、というAnthropicの勧めは、一つの方式だけに頼らない設計と重なります。</p>
+      <p>CRYPTRECが ML-DSA の掲載をまだ確定していないことは、電子政府の調達リストが固まるのを待つことと、長く守るデータを今の方式のまま流し続けることが、別の判断だ、という意味です。リストの改定を待っているあいだも、記録されうる経路は減らせます。NISTが今回の論文のあとで安全だと再声明した、という事実は、今回の出典からは確認できません。設計の前提にするなら、その一文を待たず、出典が書いている「実用の攻撃ではない」と「長期の信頼は慎重に」の両方を残すのがよいと思います。</p>
+
+      <h2 id="summary">まとめ</h2>
+      <ul>
+        <li>Anthropicは11月30日、未公開のClaudeを使った格子暗号の論文を4本公表した。実際の ML-KEM と ML-DSA では、新しい手法は実用の攻撃にならず、今日のシステムへの影響はない、と説明されている。</li>
+        <li>構造付き格子への長期的な信頼は下がり、将来の弱点の限られた合図だとAnthropicは見ている。CIRGは、攻撃は現行のNIST標準を危うくするには遠く及ばず、移行を遅らせないよう書いている。NIST自身の再確認は、出典になかった。</li>
+        <li>12月2日、米政府は直ちに広くは脅かさないと評価しつつ更新を急ぎ、NSAは国家安全保障システムに移行を急ぐよう勧告した。8社が早期移行の指針を支持し、12月5日の説明では、この勧告の背景は11月30日の論文とは無関係だとされた。</li>
+        <li>Cloudflareは完了目標を2027年末へ前倒しした。日本のCRYPTRECは、PQC対応のリスト改定について10月27日から11月11日まで意見を募り、ML-DSA などの安全性評価は未了で、改定はこれからである。</li>
+      </ul>
+
+      <h2 id="references">参考文献</h2>
+      <ul>
+        <li>Amit Katwala, <a href="https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually">Anthropic’s bombshell cryptography breakthrough is kind of fine, actually</a>（MIT Technology Review、2026年12月1日）</li>
+        <li>gihyo.jp, <a href="https://gihyo.jp/article/2026/12/post-quantum-cryptography-joint-statement">OpenAIやAnthropicなど8社、耐量子暗号への早期移行を促す米政府の指針を支持</a>（2026年12月4日、12月6日追記を含む）</li>
+        <li>総務省、デジタル庁、経済産業省, <a href="https://www.soumu.go.jp/menu_news/s-news/01cyber01_02000001_00308.html">「電子政府における調達のために参照すべき暗号のリスト（CRYPTREC暗号リスト）」の改定（PQC対応）に対する意見募集</a>（令和8年10月27日）</li>
+        <li>学習ノート, <a href="2026-12-06-rsa-and-pqc.html">RSA暗号と耐量子暗号</a>（2026年12月6日。計算と医療データへの意味の背景）</li>
+      </ul>
+
+      <footer class="note-footer">
+        <p>このサイトは公開されています。機密や個人情報は書きません。</p>
+      </footer>
+    </article>
+  </div>
+</body>
+</html>
