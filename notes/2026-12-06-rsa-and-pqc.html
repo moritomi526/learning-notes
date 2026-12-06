@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>RSA暗号と耐量子暗号｜学習ノート</title>
+  <meta name="description" content="RSA暗号の公開鍵と秘密鍵、mod、量子コンピュータと耐量子暗号を、医療とITの視点で読み返すノート。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e5b4a'/%3E%3Cpath d='M4 4.5h8M4 8h8M4 11.5h5' stroke='%23f7fffc' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="../index.html">← 学習ノートへ</a>
+    <article class="note">
+      <header>
+        <h1>RSA暗号と耐量子暗号</h1>
+        <div class="meta">
+          <time datetime="2026-12-06">2026年12月6日</time>
+          <ul class="tags" aria-label="タグ">
+            <li>暗号</li>
+            <li>セキュリティ</li>
+            <li>量子コンピュータ</li>
+          </ul>
+        </div>
+      </header>
+      <p class="note-lead">ブラウザの錠マークの向こうで何が起きているのかを、割り算の余りから順に見ていきます。</p>
+
+      <h2 id="rsa">RSA暗号とは</h2>
+      <p>RSAは公開鍵暗号の一つです。大きな数を素因数分解するのが難しいことを、安全性の根拠にしています。1977年に、リベスト（Rivest）、シャミア（Shamir）、エーデルマン（Adleman）の3人が提案しました。RSAという名前は、3人の頭文字です。</p>
+      <p>ふだん目にするところでは、HTTPS（ブラウザのアドレス欄にある錠のマーク）、デジタル署名、マイナンバーカードの電子証明書に使われています。</p>
+
+      <h2 id="keys">公開鍵と秘密鍵</h2>
+      <p>鍵は2つで1組です。公開鍵は、相手に渡したり、公開したりしてよい鍵です。公開鍵で暗号化したデータは、対になる秘密鍵でしか元に戻せません。</p>
+      <p>手紙にたとえると、公開鍵は誰でも掛けられる南京錠、秘密鍵はその錠を開ける鍵です。南京錠を掛けた箱は、鍵を持つ人だけが開けられます。</p>
+      <p>向きを変えると、署名になります。秘密鍵で作った署名は、公開鍵を使って、その秘密鍵の持ち主が作ったものだと確かめられます。</p>
+
+      <h2 id="primes">鍵は素数？</h2>
+      <p>いいえ。素数なのは p と q だけです。</p>
+      <p>公開鍵は (n, e) という2つの数の組です。n は p×q なので、p と q が素数でも、n 自体は素数ではありません。e には、よく 65537 が使われます。65537 はたまたま素数ですが、e が素数である必要はありません。</p>
+      <p>秘密鍵 d は、p と q と e から計算して求めます。d も、一般には素数ではありません。</p>
+      <p>p と q は、d と同じくらい厳重に隠します。RSAの安全性は、公開されている n から p と q を復元するのが難しいことにかかっています。</p>
+
+      <h2 id="mod">modとは</h2>
+      <p>mod（モジュロ）は、割り算の余りです。17÷5 は 3 余り 2 なので、17 mod 5 = 2 です。10 mod 3 = 1、20 mod 4 = 0 です。</p>
+      <p>時計でも同じ計算をしています。15時は、12時間の時計では 15 mod 12 = 3 なので、3時です。</p>
+      <table>
+        <thead>
+          <tr><th scope="col">計算</th><th scope="col">余り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>17 mod 5</td><td>2</td></tr>
+          <tr><td>10 mod 3</td><td>1</td></tr>
+          <tr><td>20 mod 4</td><td>0</td></tr>
+          <tr><td>15 mod 12</td><td>3</td></tr>
+        </tbody>
+      </table>
+      <p>式では \(17 \bmod 5 = 2\) のように書きます。n で割った余りは、必ず 0 以上 n−1 以下になります。違う数が同じ余りになることもあるので、余りだけを見ても、元の数を一つに決めて戻すことはできません。</p>
+
+      <h2 id="example">計算してみる</h2>
+      <p>仕組みを見るための、ごく小さな例です。実際に使われる鍵とは、桁が違います。</p>
+      <div class="sheet">
+        <h3>数の対応</h3>
+        <dl class="facts">
+          <dt>p、q</dt><dd>61 と 53（どちらも素数）</dd>
+          <dt>n = p×q</dt><dd>3233</dd>
+          <dt>(p−1)(q−1)</dt><dd>3120</dd>
+          <dt>e</dt><dd>17</dd>
+          <dt>d</dt><dd>2753</dd>
+          <dt>公開鍵</dt><dd>(3233, 17)</dd>
+          <dt>秘密鍵</dt><dd>2753</dd>
+        </dl>
+      </div>
+      <p>17×2753 は 46801 で、これは 3120×15+1 と一致します。余りが 1 になることが、復号できる条件です。</p>
+      <div class="math-display">$$17 \times 2753 = 46801 = 3120 \times 15 + 1$$</div>
+      <p>メッセージを m = 65 とすると、暗号化は 65 を 17 乗し、3233 で割った余りです。</p>
+      <div class="math-display">$$65^{17} \bmod 3233 = 2790$$</div>
+      <p>復号は、暗号文 2790 を秘密鍵 2753 乗し、再び 3233 で割った余りです。元の 65 に戻ります。</p>
+      <div class="math-display">$$2790^{2753} \bmod 3233 = 65$$</div>
+
+      <section class="calc" aria-labelledby="calc-heading">
+        <h3 id="calc-heading">手元で計算する</h3>
+        <p>小さな素数 p、q と、公開指数 e、メッセージ m を入れると、同じ手順で暗号文と復号結果を出します。大きな鍵を計算する道具ではありません。最初から入っている数は、上の例です。</p>
+        <form id="rsa-form">
+          <div class="fields">
+            <label>p（素数）<input name="p" inputmode="numeric" value="61" autocomplete="off" spellcheck="false"></label>
+            <label>q（素数）<input name="q" inputmode="numeric" value="53" autocomplete="off" spellcheck="false"></label>
+            <label>e（公開指数）<input name="e" inputmode="numeric" value="17" autocomplete="off" spellcheck="false"></label>
+            <label>m（メッセージ）<input name="m" inputmode="numeric" value="65" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <button type="submit">計算する</button>
+        </form>
+        <div id="rsa-out" class="calc-out" aria-live="polite"></div>
+        <noscript><p>計算欄にはJavaScriptが必要です。上に書いた 2790 と 65 が、同じ計算の結果です。</p></noscript>
+      </section>
+
+      <h2 id="safety">なぜ安全か</h2>
+      <p>実際の鍵は巨大です。250桁の RSA-250 は、2020年に、膨大な計算量をかけて素因数分解されました。いま標準の2048ビットは、約617桁です。上の例の n = 3233 とは、p と q を探す手間がまったく違います。</p>
+
+      <h2 id="quantum">量子コンピュータの脅威</h2>
+      <p>十分に大きい量子コンピュータで、ショア（Shor）のアルゴリズムを動かすと、素因数分解を速く実行できます。楕円曲線暗号にも、同じ弱点があります。</p>
+
+      <h2 id="pqc">耐量子暗号（PQC）</h2>
+      <p>耐量子暗号（PQC、Post-Quantum Cryptography）は、効率のよい量子アルゴリズムが知られていない数学の問題を、安全性の根拠にします。中心になるのは、格子問題です。</p>
+      <p>NIST（米国国立標準技術研究所）は、2024年に耐量子暗号を標準化しました。鍵交換は ML-KEM（旧称 Kyber）、署名は ML-DSA（旧称 Dilithium）と SLH-DSA（旧称 SPHINCS+）です。</p>
+
+      <h2 id="medical">医療データへの意味</h2>
+      <p>量子コンピュータが実用になる前から、暗号化された通信を保存しておき、将来まとめて復号する攻撃が想定されています。</p>
+      <div class="callout">
+        <p>harvest now, decrypt later（今盗んで、将来解く）。</p>
+      </div>
+      <p>カルテやゲノム情報のように、何十年も保護が必要なデータは、早めに移行します。いま主流の移行はハイブリッドです。これまでの RSA や楕円曲線暗号と、耐量子暗号を一緒に使います。</p>
+
+      <h2 id="summary">まとめ</h2>
+      <ul>
+        <li>RSAは、大きな数の素因数分解が難しいことを根拠にした公開鍵暗号で、HTTPS、デジタル署名、マイナンバーカードの電子証明書に使われている。</li>
+        <li>素数なのは秘密の p と q だけで、公開される n = p×q は素数ではなく、秘密鍵 d も一般に素数ではない。</li>
+        <li>十分大きな量子コンピュータとショアのアルゴリズムは、RSAと楕円曲線暗号の両方を破る。</li>
+        <li>何十年も守る医療データは、格子問題に基づく耐量子暗号（ML-KEM、ML-DSA、SLH-DSA）へ、当面は従来の方式と併用するハイブリッドで早めに移す。</li>
+      </ul>
+
+      <footer class="note-footer">
+        <p>このサイトは公開されています。機密や個人情報は書きません。</p>
+      </footer>
+    </article>
+  </div>
+  <script src="../assets/rsa-demo.js"></script>
+</body>
+</html>

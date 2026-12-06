@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>学習ノート</title>
+  <meta name="description" content="学んだことを一題一ページで残す学習ノート。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e5b4a'/%3E%3Cpath d='M4 4.5h8M4 8h8M4 11.5h5' stroke='%23f7fffc' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>学習ノート</h1>
+      <p class="lede">学んだことを、あとから自分で読み返せるように、一題一ページで残しています。スマホでもパソコンでも、同じページを開けます。</p>
+    </header>
+
+    <main>
+      <section class="toc" aria-labelledby="toc-heading">
+        <div class="toc-head">
+          <h2 id="toc-heading">目次</h2>
+          <p id="note-count" class="count" aria-live="polite"></p>
+        </div>
+        <!-- ノートの一覧は notes.json にだけ書く。ここには書かない。 -->
+        <form id="search-form" class="search" role="search">
+          <label for="q">タイトルとタグで絞り込み</label>
+          <input id="q" type="search" placeholder="例: 暗号、量子" autocomplete="off" enterkeyhint="search">
+        </form>
+        <p id="note-status" class="status">読み込んでいます。</p>
+        <ol id="note-list" class="note-list"></ol>
+        <p id="note-empty" class="empty" hidden>該当するノートはありません。</p>
+        <p id="note-error" class="error" hidden>一覧を読み込めませんでした。notes.json を確認してください。</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>このサイトは公開されています。機密や個人情報は書きません。</p>
+    </footer>
+  </div>
+  <script src="assets/index.js"></script>
+</body>
+</html>
