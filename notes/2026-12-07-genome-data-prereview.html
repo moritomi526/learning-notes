@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ゲノムデータの第三者提供の事前審査案｜学習ノート</title>
+  <meta name="description" content="ゲノム・医療・金融の第三者提供などに国の事前審査と罰則を入れる改正案の骨子と、韓国の医療データ指針がLLMを対象にした点を、出典の範囲で整理する。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e5b4a'/%3E%3Cpath d='M4 4.5h8M4 8h8M4 11.5h5' stroke='%23f7fffc' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="../index.html">← 学習ノートへ</a>
+    <article class="note">
+      <header>
+        <h1>ゲノムデータの第三者提供の事前審査案</h1>
+        <div class="meta">
+          <time datetime="2026-12-07">2026年12月7日</time>
+          <ul class="tags" aria-label="タグ">
+            <li>ゲノム</li>
+            <li>制度</li>
+            <li>二次利用</li>
+          </ul>
+        </div>
+      </header>
+      <p class="note-lead">読売新聞が2026年11月30日に伝えた、経済安全保障推進法の改正案の骨子です。法律として成立した話ではありません。ゲノム、医療、金融の3分野で、条件付きで国の事前審査と罰則を入れる方向、と記事は書いています。</p>
+      <div class="callout">
+        <p>骨子の中身は、読売新聞の記事（dメニューニュースに掲載されたもの）にある範囲だけを書きます。量のしきい値や、罰則の中身は、記事にありません。</p>
+      </div>
+
+      <h2 id="why">なぜこのテーマか</h2>
+      <p>この節は、出典の要約ではなく、このノートを書いた理由です。</p>
+      <p>TRE（信頼できる研究環境。データを外に持ち出さず、決めたルールの中で研究に使う仕組み）を作るときの、ルール側の話だからです。データを預かり、研究のために第三者へ渡す、あるいは保存するシステムを外部に頼む、という設計は、この骨子が法律になった場合に関係します。まだ法案の提出を目指す段階なので、ここでの整理は、成立した義務の解説ではありません。</p>
+
+      <h2 id="bill">何が報じられたか</h2>
+      <p>記事の日時は、11月30日（月）6時30分です。ページのURLは2026年11月30日を示し、その日は月曜日です。筆者は政治部の吉武幸一郎氏です。</p>
+      <p>安全保障上重要な個人データが流出するのを防ぐため、政府が来年の通常国会への提出を目指す、経済安全保障推進法の改正案の骨子が分かった、と記事は伝えています。記事の日付が2026年11月30日なので、ここでいう来年は2027年です。柱は、「ゲノム（全遺伝情報）」「医療」「金融」の3分野のデータを扱う事業者に、一定の条件のもとで国による事前審査を義務づけ、違反には罰則を科す、ということです。中国やロシアを念頭に、個人データを悪用した工作への対策を急ぐ、と記事は書いています。</p>
+      <p>骨子が、国が保護すべき機微な個人データとして挙げたのは、次の三つです。</p>
+      <ul>
+        <li>血液や唾液などの生体試料</li>
+        <li>医師が作成したカルテ</li>
+        <li>個人の預貯金、支払いの履歴、負債の状況</li>
+      </ul>
+      <p>これらの情報を一定量以上扱う、大学、研究機関、製薬企業、クレジットカード事業者などに、事業者名と、保有する情報の種類と量を、国へ届け出る義務を課します。「一定量」の数字は、記事にはありません。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 860" role="img" aria-labelledby="genome-fig-fields">
+          <text class="kicker" x="16" y="26">骨子が挙げる三つ</text>
+
+          <rect class="box" x="16" y="44" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="76">ゲノム</text>
+          <text class="t" x="32" y="110">全遺伝情報</text>
+          <text class="body" x="32" y="148">保護の例は生体試料</text>
+          <text class="muted" x="32" y="182">血液や唾液など</text>
+          <text class="muted" x="32" y="214">記事の挙げ方</text>
+
+          <rect class="box" x="16" y="260" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="292">医療</text>
+          <text class="t" x="32" y="326">カルテ</text>
+          <text class="body" x="32" y="364">医師が作成したもの</text>
+          <text class="muted" x="32" y="398">記事が挙げる例</text>
+
+          <rect class="box" x="16" y="444" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="476">金融</text>
+          <text class="t" x="32" y="510">お金の記録</text>
+          <text class="body" x="32" y="548">預貯金と支払い履歴</text>
+          <text class="body" x="32" y="582">負債の状況</text>
+          <text class="muted" x="32" y="616">個人のものが対象</text>
+
+          <rect class="box-accent" x="16" y="660" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="696">一定量以上の事業者</text>
+          <text class="body" x="32" y="734">大学、研究、製薬など</text>
+          <text class="muted" x="32" y="768">量の数字は記事にない</text>
+          <text class="muted" x="32" y="800">届出は名前と種類と量</text>
+        </svg>
+        <figcaption id="genome-fig-fields">図. 記事が伝える、3分野と、保護すべき機微な個人データの例です。どの量が「一定量以上」かは、記事に書かれていません。</figcaption>
+      </figure>
+
+      <h2 id="review">事前審査は、いつ必要になると書かれているか</h2>
+      <p>届出のうえで、各事業者には、取引の相手が外国政府か、その影響下にある組織かを確認する義務も課されます。確認が必要になるのは、記事が番号で挙げる二つの場面です。</p>
+      <ol>
+        <li>情報を保存するシステムを導入するとき、および、その維持・管理を外部に委託するとき。</li>
+        <li>第三者へ情報を提供するとき。</li>
+      </ol>
+      <p>事業者が、相手が該当すると判断した場合、国の事前審査を受ける必要があります。安全保障上の懸念があると判断されれば、中止の勧告または命令の対象になります。</p>
+      <p>これらの義務に違反した事業者と、外国勢力との関係について虚偽の回答をした取引先には、罰則を科します。罰則が懲役なのか、罰金の額はいくらか、は記事にありません。国は両者への立ち入り検査もできるようにし、実効性を確保する、とあります。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 1040" role="img" aria-labelledby="genome-fig-flow">
+          <text class="kicker" x="16" y="26">渡す前に、相手を見る</text>
+
+          <rect class="box" x="16" y="44" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="84">国への届出</text>
+          <text class="body" x="32" y="122">事業者の名前</text>
+          <text class="body" x="32" y="156">情報の種類と量</text>
+          <text class="muted" x="32" y="188">一定量以上が対象</text>
+
+          <line class="arrow" x1="48" y1="224" x2="48" y2="252"/>
+          <polygon class="arrow-head" points="48,264 41,252 55,252"/>
+          <text class="body" x="68" y="256">二つの場面</text>
+
+          <rect class="box" x="16" y="280" width="328" height="200" rx="16"/>
+          <text class="body" x="32" y="316">システムの導入</text>
+          <text class="body" x="32" y="350">維持・管理の外部委託</text>
+          <text class="body" x="32" y="384">または第三者への提供</text>
+          <text class="muted" x="32" y="418">保存する情報について</text>
+          <text class="muted" x="32" y="450">記事が番号で挙げる</text>
+
+          <line class="arrow" x1="48" y1="492" x2="48" y2="520"/>
+          <polygon class="arrow-head" points="48,532 41,520 55,520"/>
+          <text class="body" x="68" y="524">相手を確認する</text>
+
+          <rect class="box-accent" x="16" y="548" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="584">外国政府か</text>
+          <text class="body" x="32" y="622">その影響下の組織か</text>
+          <text class="muted" x="32" y="656">該当判断は事業者</text>
+          <text class="muted" x="32" y="688">そう記事は書く</text>
+
+          <rect class="box-warn" x="16" y="732" width="328" height="268" rx="16"/>
+          <text class="t" x="32" y="768">該当なら事前審査</text>
+          <text class="body" x="32" y="806">懸念があれば中止</text>
+          <text class="body" x="32" y="840">勧告または命令</text>
+          <text class="body" x="32" y="874">違反と虚偽に罰則</text>
+          <text class="muted" x="32" y="908">罰の中身は記事にない</text>
+          <text class="muted" x="32" y="942">立ち入り検査もある</text>
+          <text class="muted" x="32" y="974">事業者と取引先の両方</text>
+        </svg>
+        <figcaption id="genome-fig-flow">図. 記事が伝える手続きです。事前審査に進むのは、事業者が、相手は外国政府かその影響下だと判断した場合です。罰則の内容は書かれていません。</figcaption>
+      </figure>
+
+      <h2 id="consent">本人の同意とは、別の判断だと書かれている</h2>
+      <p>現行の個人情報保護法は、機微な個人データの活用に、本人の同意を求めています。今回目指す経済安全保障推進法の改正は、本人の同意があるかないかにかかわらず、国の判断で安全保障上のリスクを管理する、というのが特徴だ、と記事は書いています。</p>
+      <p>狙いの例として挙がっているのは、外国勢力が政府職員の借金の情報を入手し、金銭と引き換えに機密情報を引き出そうとする、といった工作を防ぐことです。データの安全を確保する法制度は、欧米が先行している、とも書いています。</p>
+      <p>政府は、年内にまとまる有識者会議の提言も踏まえ、制度の詳細を詰める方針です。記事の日付から見て、この「年内」は2026年の中です。提言の本文は、この記事には含まれていません。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 780" role="img" aria-labelledby="genome-fig-consent">
+          <text class="kicker" x="16" y="26">同意とは、別の判断</text>
+
+          <rect class="box" x="16" y="44" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="76">いまの法律</text>
+          <text class="t" x="32" y="110">個人情報保護法</text>
+          <text class="body" x="32" y="148">機微なデータの活用に</text>
+          <text class="body" x="32" y="182">本人の同意を求める</text>
+          <text class="muted" x="32" y="216">記事が対比している</text>
+
+          <line class="arrow" x1="48" y1="256" x2="48" y2="284"/>
+          <polygon class="arrow-head" points="48,296 41,284 55,284"/>
+          <text class="body" x="68" y="288">骨子が目指す改正</text>
+
+          <rect class="box-warn" x="16" y="312" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="344">経済安全保障</text>
+          <text class="t" x="32" y="378">同意の有無を問わない</text>
+          <text class="body" x="32" y="416">国が安保のリスクを管理</text>
+          <text class="muted" x="32" y="450">記事が特徴だとする点</text>
+          <text class="muted" x="32" y="484">まだ法律ではない</text>
+
+          <rect class="box-accent" x="16" y="528" width="328" height="216" rx="16"/>
+          <text class="t" x="32" y="564">提出を目指す段階</text>
+          <text class="body" x="32" y="602">来年の通常国会</text>
+          <text class="body" x="32" y="636">記事の日付は11月30日</text>
+          <text class="muted" x="32" y="670">来年は2027年</text>
+          <text class="muted" x="32" y="704">有識者会議は年内の予定</text>
+        </svg>
+        <figcaption id="genome-fig-consent">図. 記事が対比する、本人同意と、国による安全保障上の管理です。改正案は、来年の通常国会への提出を目指す段階だと伝えられています。</figcaption>
+      </figure>
+
+      <h2 id="korea">韓国の指針は、LLMの置き方を対象にしている</h2>
+      <p>比べる相手は、Healthcare IT News が2026年11月29日に伝えた、韓国の医療データ利用指針の改定です。筆者はアダム・アン氏です。韓国の保健福祉省と Korea Health Information Service が、全国の医療データ指針の改定を発表し、臨床と研究で大規模言語モデル（LLM。文章を扱う大規模なAI）を使うときの安全策を導入する、と記事は書いています。内容はメディアリリースに基づく、と断っています。</p>
+      <p>改定された指針が求めることとして、記事が挙げるのは次です。</p>
+      <ul>
+        <li>LLMのサーバを、物理的に韓国の国内に置く。</li>
+        <li>入力した医療データを、保存すること、およびモデルの学習に使うことを禁じる。</li>
+        <li>一般のサブスクリプション型（月額などの契約で広く提供されるもの）のLLMサービスを、医療データの処理に使わせない。</li>
+        <li>仮名化（誰のデータか、すぐには分からないように加工すること）した医療データの審査を、一律の手続きから、リスクに応じた評価へ置き換える。</li>
+        <li>医療機関が、データの仮名化を外部に委託することを認める。</li>
+        <li>必要な行政の書類を、23種から10種へ減らす。</li>
+      </ul>
+      <p>記事の同じページには、香港の抗菌薬の情報収集、インドの患者向け動画、シンガポールの手術ロボットも載っています。このノートの比較には使いません。指針がいつから効力を持つかは、この記事には書かれていません。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 980" role="img" aria-labelledby="genome-fig-korea">
+          <text class="kicker" x="16" y="26">韓国の指針が求めたこと</text>
+          <text class="muted" x="16" y="54">記事の日付は11月29日</text>
+
+          <rect class="box-accent" x="16" y="72" width="328" height="232" rx="16"/>
+          <text class="t" x="32" y="108">LLMのサーバは国内</text>
+          <text class="body" x="32" y="146">物理的に韓国に置く</text>
+          <text class="body" x="32" y="180">入力した医療データは</text>
+          <text class="body" x="32" y="214">学習に保存も利用もしない</text>
+          <text class="muted" x="32" y="248">記事の「禁じる」</text>
+          <text class="muted" x="32" y="280">メディアリリースに基づく</text>
+
+          <rect class="box" x="16" y="320" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="356">一般の契約サービス</text>
+          <text class="body" x="32" y="394">医療データの処理に</text>
+          <text class="body" x="32" y="428">使わせない</text>
+          <text class="muted" x="32" y="460">サブスクリプション型</text>
+
+          <rect class="box" x="16" y="504" width="328" height="268" rx="16"/>
+          <text class="t" x="32" y="540">仮名化の審査</text>
+          <text class="body" x="32" y="578">一律から、リスクに応じて</text>
+          <text class="body" x="32" y="612">外部委託はできる</text>
+          <text class="body" x="32" y="646">書類は23種から10種</text>
+          <text class="muted" x="32" y="680">医療機関が委託できる</text>
+          <text class="muted" x="32" y="714">効力の日は記事にない</text>
+          <text class="muted" x="32" y="748">このページの他の話題は別</text>
+
+          <rect class="box-accent" x="16" y="788" width="328" height="156" rx="16"/>
+          <text class="body" x="32" y="824">日本の骨子は相手の属性</text>
+          <text class="body" x="32" y="858">韓国の指針は置き場所</text>
+          <text class="muted" x="32" y="892">並べ方は、次の節</text>
+          <text class="muted" x="32" y="924">出典どうしの対比ではない</text>
+        </svg>
+        <figcaption id="genome-fig-korea">図. Healthcare IT News が伝えた、韓国の改定指針の内容です。下の枠は、日本の骨子と並べて読む場所が次の節だ、という案内です。</figcaption>
+      </figure>
+
+      <h2 id="tommy">トミーの視点</h2>
+      <div class="callout">
+        <p>ここから先は、出典の要約ではありません。TREと二次利用（診療など、当初の目的とは別の研究に使うこと）の設計へ、骨子と韓国の指針をどう接続して読むか、という考察です。特定の機関の内部の仕組みには触れません。法律の助言でもありません。</p>
+      </div>
+      <p><strong>出典が示していること。</strong> 日本の話は、提出を目指す改正案の骨子である。第三者への提供だけでなく、保存システムの導入と、維持・管理の外部委託でも、相手が外国政府かその影響下かを確認する。該当すると事業者が判断したら、国の事前審査に進む。懸念があれば中止の勧告や命令、違反と虚偽には罰則、立ち入り検査もある。本人の同意があっても、安全保障上の管理は別だ、と記事は対比している。量のしきい値と罰則の中身は書かれていない。韓国の話は、別の国の指針で、LLMのサーバを国内に置き、入力した医療データを学習のために保存・利用せず、一般の契約サービスでは医療データを処理しない、という内容を含む。仮名化の審査はリスクに応じ、外部委託を認め、書類を減らす。</p>
+      <p><strong>そこから考えること。</strong> TREの設計に重なるのは、記事の二つの場面です。一つは、データを研究機関や企業など第三者へ渡す二次利用です。もう一つは、保存するシステムを導入し、その維持を外部に頼む構築です。どちらも、渡す前または頼む前に、相手の属性を確認する手順が、骨子が法律になれば必要になりえます。該当しない相手なら事前審査には進まない、という構造なので、「誰に渡すか」を提供の直前まで曖昧にしておけません。判断を誤れば罰則の対象になりうると記事は言う以上、確認の記録を残すことが、手続きの本体に近くなります。</p>
+      <p>二次利用でよく先に置く本人同意は、この骨子では安全保障上の審査の代わりになりません。記事が対比しているのは、同意の有無にかかわらず国がリスクを管理する、という点です。同意の画面を整えることと、相手が外国政府の影響下かを見ることは、別の仕事になります。ただし、どの量から届出が必要で、どの関係までが「影響下」かは、骨子の報道にはありません。設計を確定する材料としては、まだ足りません。有識者会議の提言が年内にまとまる、と記事が伝えるので、そこを待たずに細かい運用まで決める話ではありません。</p>
+      <p>韓国の指針が先に縛っているのは、相手の国籍というより、モデルをどこに置き、入力を学習に残すかです。日本の骨子が先に聞いているのは、取引の相手が外国政府やその影響下かです。守ろうとしているものは、医療に関するデータが意図せず外へ出ること、という点で隣り合います。聞いてくる問いは違います。TREで文章を扱うAIを使うなら、データをどこで処理し、プロンプト（AIへの入力）や記録を学習に残さないかを、第三者提供の審査とは別に決めておく、という読み方ができます。同日のノート <a href="2026-12-07-medgemma-2.html">MedGemma 2のしくみ</a> は、オープンなモデルを、データを処理する場所に載せる、という機能の話です。置き場所のルールと、モデルの機能は、別の層です。</p>
+      <p>どちらも、成立や効力の日付をこのノートの出典だけでは確定できません。日本は提出を目指す骨子、韓国は改定の発表として伝えられた指針で、効力の日は指定の記事にありません。二次利用の設計は、いまある個人情報保護法の同意と、これから変わりうる安全保障上の確認を、同じ欄に混ぜないほうが読み返せます。</p>
+
+      <h2 id="summary">まとめ</h2>
+      <ul>
+        <li>読売新聞は11月30日、ゲノム、医療、金融の3分野で、一定の条件のもと国の事前審査と罰則を入れる経済安全保障推進法改正案の骨子が分かり、2027年の通常国会への提出を目指す、と伝えた。成立した法律ではない。</li>
+        <li>保護の例は、血液や唾液などの生体試料、医師が作成したカルテ、預貯金・支払い履歴・負債である。一定量以上の事業者は、名前と情報の種類・量を届け出る。量の数字は記事にない。</li>
+        <li>システムの導入と維持管理の外部委託、および第三者提供のとき、相手が外国政府かその影響下かを確認する。該当すると判断したら事前審査で、懸念があれば中止の勧告・命令がある。同意の有無とは別の管理だと記事は対比している。</li>
+        <li>韓国の医療データ指針の改定は、LLMサーバを国内に置き、入力した医療データの保存と学習利用を禁じ、一般の契約サービスでの処理を認めない、などを求めると11月29日の記事が伝えている。効力の日はその記事にない。</li>
+      </ul>
+
+      <h2 id="references">参考文献</h2>
+      <ul>
+        <li>吉武幸一郎, <a href="https://topics.smt.docomo.ne.jp/article/yomiuri/politics/yomiuri-20261130-GYT1T00017">ゲノム・医療・金融３分野の個人情報流出を保護、違反した事業者に罰則…国による事前審査を義務づけへ</a>（読売新聞、dメニューニュース掲載、2026年11月30日）</li>
+        <li>Adam Ang, <a href="https://www.healthcareitnews.com/news/asia/korea-cover-llms-revised-healthcare-data-use-guide-and-more-briefs">Korea to cover LLMs in revised healthcare data use guide and more briefs</a>（Healthcare IT News、2026年11月29日）</li>
+      </ul>
+
+      <footer class="note-footer">
+        <p>このサイトは公開されています。機密や個人情報は書きません。</p>
+      </footer>
+    </article>
+  </div>
+</body>
+</html>

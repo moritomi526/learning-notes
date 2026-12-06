@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MedGemma 2のしくみ｜学習ノート</title>
+  <meta name="description" content="Googleのオープンな健康モデル MedGemma 2 が、FHIRで記録を参照し、計算し、オフラインの端末でも動く、という説明を出典の範囲で整理する。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e5b4a'/%3E%3Cpath d='M4 4.5h8M4 8h8M4 11.5h5' stroke='%23f7fffc' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="../index.html">← 学習ノートへ</a>
+    <article class="note">
+      <header>
+        <h1>MedGemma 2のしくみ</h1>
+        <div class="meta">
+          <time datetime="2026-12-07">2026年12月7日</time>
+          <ul class="tags" aria-label="タグ">
+            <li>医療AI</li>
+            <li>FHIR</li>
+            <li>オープンモデル</li>
+          </ul>
+        </div>
+      </header>
+      <p class="note-lead">Google Researchが2026年12月3日、健康分野のオープンなモデル MedGemma 2 の一般提供を発表しました。電子カルテを標準の形式で参照する動き、医学的な計算、オフラインで動く小さい版まで、開発者向けの説明を出典の範囲で整理します。</p>
+      <div class="callout">
+        <p>数字と機能は、末尾のブログにあるものだけを使っています。特定の病院のシステム名や、内部の構成には触れません。</p>
+      </div>
+
+      <h2 id="why">なぜこのテーマか</h2>
+      <p>この節は、出典の要約ではなく、このノートを書いた理由です。</p>
+      <p>病院の中で動かすAIと比べる材料になるからです。比べる観点は、一般的なものです。データは処理する場所の外へ出さずに済むか。院内のサーバで動かせるか。記録の標準であるFHIRとつながるか。臨床に出す前に、人が検証する段があるか。特定の院内システムの名前や、その中身は書きません。</p>
+
+      <h2 id="what">何が公開されたか</h2>
+      <p>著者は、Google Researchのソフトウェアエンジニア、フェレシュテ・マフバー氏とマディ・トラバース氏です。MedGemma 2 は、Gemma 4 を土台にした、健康AIの開発者向けのオープンなモデルです。概要では、複数の種類の入力と、文章の出力、二つの大きさ、とされています。</p>
+      <p>前の MedGemma は、2025年に公開されました。計算を抑えつつ使える基盤モデルとして、臨床や規制の責任を負う開発者が、患者に役立つ道具を作るためのもの、と書かれています。その後、ダウンロードは1,000万回を超え、利用者は6万人を超えた、とあります。派生したモデルは1,000以上、言及された出版物は2,000以上で、基盤になる研究は Nature Medicine に載った、としています。開発者が、各地の医療機関の診療に役立つ道具へ改変している、というのがブログのまとめです。</p>
+      <p>MedGemma 2 は、1 と 1.5 の単純な質問応答を超え、道具を使う、より複雑な作業の流れを作れるようにしたものです。開発者が、さまざまな基盤の上で、その先の医療アプリケーションを作るための説明、と位置づけられています。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 900" role="img" aria-labelledby="med-fig-sizes">
+          <text class="kicker" x="16" y="26">土台と、二つの大きさ</text>
+
+          <rect class="box" x="16" y="44" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="76">2026年12月3日</text>
+          <text class="t" x="32" y="110">MedGemma 2</text>
+          <text class="body" x="32" y="148">土台は Gemma 4</text>
+          <text class="body" x="32" y="182">入力は複数の種類</text>
+          <text class="muted" x="32" y="214">出力は文章</text>
+
+          <rect class="box-accent" x="16" y="260" width="328" height="268" rx="16"/>
+          <text class="kicker" x="32" y="292">サーバ向け</text>
+          <text class="t" x="32" y="326">26B、一度に4B</text>
+          <text class="body" x="32" y="364">病院のサーバ向け</text>
+          <text class="body" x="32" y="398">専用クラウドも可</text>
+          <text class="muted" x="32" y="432">GPUは80GB以上が1枚</text>
+          <text class="muted" x="32" y="466">推論メモリは約58GB</text>
+          <text class="muted" x="32" y="500">16ビットの場合</text>
+
+          <rect class="box" x="16" y="544" width="328" height="320" rx="16"/>
+          <text class="kicker" x="32" y="576">端末向け</text>
+          <text class="t" x="32" y="610">実効4B（E4B）</text>
+          <text class="body" x="32" y="648">スマホとオフライン</text>
+          <text class="body" x="32" y="682">16ビットなら約18GB</text>
+          <text class="body" x="32" y="716">4ビット混合で約4〜5GB</text>
+          <text class="muted" x="32" y="750">AndroidとiOS</text>
+          <text class="muted" x="32" y="784">例は Pixel 11 Pro</text>
+          <text class="muted" x="32" y="818">Galaxy S26 も例</text>
+        </svg>
+        <figcaption id="med-fig-sizes">図. 同じモデル系列の、二つの大きさです。数字は16ビット、または4ビット混合の推論メモリとしてブログが示しています。</figcaption>
+      </figure>
+      <p>大きいほうは、260億パラメータの Mixture-of-Experts（必要な部分だけを使う混ぜ方）で、1トークンあたり40億パラメータだけが動きます。ブログは、4Bのモデルより臨床の能力は大きく、全部が常に動く26Bより応答が速く、さばける量も多い、と説明しています。16ビット（bfloat16）では、NVIDIA RTX PRO 6000、H100、A100のような、80GB以上のGPUが1枚あれば動きます。載せる先は、病院のオンプレミス（施設の中のサーバ）、プライベートクラウドやVPC（自組織用に区切ったクラウド）、手元の計算機です。選択の表では、推論に使うメモリは約58GBです。</p>
+      <p>小さいほうの E4B は、実効40億パラメータで、モバイルとオフラインのワークステーション向けです。16ビットでは、24GBのGPU（NVIDIA L4 や RTX 4090）1枚、または24GB以上の MacBook Pro で動きます。表の推論メモリは約18GBです。4ビットにすると、Pixel 11 Pro や Samsung Galaxy S26 のようなモバイル端末で、より少ない計算で速く動く、と書かれています。精度が大事な層は高い精度のまま残す4ビット混合版が、LiteRT-LM で用意され、推論メモリは約4〜5GBです。対象は、Android と iOS のスマホやタブレット、デスクトップで、オフラインのアプリを作り、試す用途です。</p>
+      <p>配布先としては、Hugging Face の Transformers と vLLM に加え、Ollama、Unsloth、llama.cpp、MLX でも配備や追加学習ができる、とあります。Google Cloud の利用者は、Gemini の Model Garden で、自分たちのVPCの中で評価し、追加学習し、検証してから、本番のエンドポイントやバッチ処理に出せる、としています。</p>
+
+      <h2 id="tools">道具を呼び、記録を参照する</h2>
+      <p>ブログは、実際の臨床応用では、患者の記録が電子カルテ（EHR）と画像の保管システム（PACS）の中で更新され続け、用語集、薬の相互作用、論文、施設の指針も更新され続ける、と書いています。AIは、それらを参照できる必要がある、という問題設定です。</p>
+      <p>MedGemma 2 は、そこに標準の道具呼び出し（tool calling）を持っています。考えの筋道と、決まった形の関数呼び出しを組み合わせ、情報が足りないと判断し、適切な道具を呼び、結果を一回または複数回にわたって処理するアプリケーションへ、開発者が改変できる、としています。臨床のエージェント（手順に沿って道具を使うソフトウェア）の、推論と振り分けの背骨になる、という位置づけです。</p>
+      <p>ブログが評価した代表的な使い方は、次の三つです。</p>
+      <ul>
+        <li><strong>患者の記録を参照する。</strong> SQL と、FHIR（Fast Healthcare Interoperability Resources。医療機関のあいだで記録をやりとりする標準の形式）の問い合わせを作り、患者の経時的な履歴を取り出して考える、としています。</li>
+        <li><strong>臨床の点数や計算式をコードにする。</strong> Python を書き、開発者はそれを隔離された場所で実行し、配備の前に検証できる、としています。</li>
+        <li><strong>渡した資料に答えを結びつける。</strong> 施設の指針や医学論文のような、渡された参照に答えを固定し、該当箇所を引用するので、臨床家がソースと照合できる、としています。</li>
+      </ul>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 980" role="img" aria-labelledby="med-fig-tools">
+          <text class="kicker" x="16" y="26">足りなければ、道具を呼ぶ</text>
+
+          <rect class="box" x="16" y="44" width="328" height="136" rx="16"/>
+          <text class="t" x="32" y="84">情報が足りない</text>
+          <text class="body" x="32" y="122">モデルがそう判断する</text>
+          <text class="muted" x="32" y="154">開発者が組み込む</text>
+
+          <line class="arrow" x1="48" y1="192" x2="48" y2="220"/>
+          <polygon class="arrow-head" points="48,232 41,220 55,220"/>
+          <text class="body" x="68" y="224">道具を選ぶ</text>
+
+          <rect class="box-accent" x="16" y="248" width="328" height="268" rx="16"/>
+          <text class="body" x="32" y="284">FHIRやSQLで記録</text>
+          <text class="muted" x="32" y="316">経時的な履歴を取る</text>
+          <text class="body" x="32" y="354">Pythonで点数を計算</text>
+          <text class="muted" x="32" y="386">実行前に人が検証</text>
+          <text class="body" x="32" y="424">渡した文献を引用</text>
+          <text class="muted" x="32" y="456">臨床家がソースを照合</text>
+          <text class="muted" x="32" y="488">一回でも、複数回でも</text>
+
+          <line class="arrow" x1="48" y1="528" x2="48" y2="556"/>
+          <polygon class="arrow-head" points="48,568 41,556 55,556"/>
+          <text class="body" x="68" y="560">結果を読んで返す</text>
+
+          <rect class="box" x="16" y="584" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="624">文章で答える</text>
+          <text class="body" x="32" y="662">出力そのものが診断ではない</text>
+          <text class="muted" x="32" y="696">免責は、あとの節</text>
+          <text class="muted" x="32" y="728">ここは機能の説明</text>
+
+          <rect class="box-accent" x="16" y="768" width="328" height="176" rx="16"/>
+          <text class="kicker" x="32" y="800">比べる相手は Gemma 4</text>
+          <text class="body" x="32" y="838">記録の課題で相対 +6% と +9%</text>
+          <text class="body" x="32" y="872">計算の課題で +10% と +56%</text>
+          <text class="muted" x="32" y="906">絶対の正答率ではない</text>
+        </svg>
+        <figcaption id="med-fig-tools">図. 道具を呼ぶ流れです。下の百分率は、Gemma 4 と比べた相対的な改善で、その課題での絶対の正答率ではありません。</figcaption>
+      </figure>
+      <p>ベンチマーク（決まった問題集での点数）は、Gemma 4 との相対比較です。絶対の正答率は、このブログには書かれていません。</p>
+      <div class="sheet">
+        <h3>Gemma 4 との相対比較</h3>
+        <dl class="facts">
+          <dt>MedAgentBench</dt>
+          <dd>仮想のFHIRカルテでの、複数ステップの検索、計算、オーダー。精度は相対で、26Bが6%、E4Bが9%向上。</dd>
+          <dt>AgentEHR</dt>
+          <dd>SQLのカルテ課題。F1は相対で、26Bが31%向上。E4Bは2.5倍を超える。</dd>
+          <dt>MedCalc-Bench</dt>
+          <dd>検証済み部分集合での臨床計算。精度は相対で、26Bが10%、E4Bが56%向上。モデルが入力を抜き、Pythonを書き、外側の仕組みが隔離して実行する。</dd>
+          <dt>社内の課題</dt>
+          <dd>渡した資料に答えを結びつける精度は、相対で26Bが5%、E4Bが11%向上。公開された問題集ではない、と書かれている。</dd>
+        </dl>
+      </div>
+      <p>F1は、見つけた答えの正確さと、漏らさず拾えているかの両方を、一つの数にしたものです。相対で6%向上、は、元の点数が仮に50なら53になる、という比率の話で、6ポイント上がった、とは限りません。ブログは、どちらの読み方になる元の点数を示していません。</p>
+
+      <h2 id="where">どこで動かし、データはどこに置かれるか</h2>
+      <p>オープンなので、開発者は自分たちの基盤の上のアプリケーションへ改変できる、とブログは書いています。場所は、患者データを処理している、その場所です。配備の対象は、病院のオンプレミスのサーバ、プライベートクラウドやVPC、モバイル端末、オフラインの診療所のワークステーションに及びます。</p>
+      <p>スマホで動く、は、完成した診療アプリが配布されている、という意味では書かれていません。E4Bの4ビット混合版を、Android と iOS で、オフラインのアプリとして作り、試せる、という説明です。例に挙がっている端末は、Pixel 11 Pro と Galaxy S26 です。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 780" role="img" aria-labelledby="med-fig-where">
+          <text class="kicker" x="16" y="26">処理する場所に載せる</text>
+
+          <rect class="box-accent" x="16" y="44" width="328" height="232" rx="16"/>
+          <text class="kicker" x="32" y="76">26B</text>
+          <text class="t" x="32" y="110">院内のサーバ</text>
+          <text class="body" x="32" y="148">オンプレミス</text>
+          <text class="body" x="32" y="182">区切ったクラウド</text>
+          <text class="muted" x="32" y="216">データのある場所</text>
+          <text class="muted" x="32" y="248">ブログがそう書く</text>
+
+          <rect class="box" x="16" y="292" width="328" height="232" rx="16"/>
+          <text class="kicker" x="32" y="324">E4B</text>
+          <text class="t" x="32" y="358">オフラインの端末</text>
+          <text class="body" x="32" y="396">診療所のワークステーション</text>
+          <text class="body" x="32" y="430">スマホは4ビット版</text>
+          <text class="muted" x="32" y="464">完成アプリの配布ではない</text>
+          <text class="muted" x="32" y="496">作って試す、という説明</text>
+
+          <rect class="box-accent" x="16" y="540" width="328" height="200" rx="16"/>
+          <text class="t" x="32" y="580">外へ送る前提ではない</text>
+          <text class="body" x="32" y="618">自分たちの基盤に載せる</text>
+          <text class="body" x="32" y="652">患者データを処理する場所</text>
+          <text class="muted" x="32" y="686">特定の病院名はない</text>
+        </svg>
+        <figcaption id="med-fig-where">図. オープンなので、患者データを処理する場所の基盤に載せて改変できる、とブログは書いています。特定の病院の構成ではありません。</figcaption>
+      </figure>
+      <p>学習と評価に使ったデータは、公開のものと、非公開の、個人が識別できないよう処理されたものが混ざっています。Googleとパートナーは、研究参加者と患者のプライバシーを守るため、厳密に匿名化または識別できないようにしたデータを使う、と注記しています。どのデータセットか、という一覧は、このブログにはありません。</p>
+
+      <h2 id="clinical">臨床に使う前に、何が必要だと書かれているか</h2>
+      <p>免責は、HAI-DEF のモデル（MedGemma を含む）について、次のように書かれています。</p>
+      <ul>
+        <li>医療の文章、画像、音声、動画、道具呼び出しを含む、その先のアプリケーションを効率よく開発するための出発点である。</li>
+        <li>開発者が、自分たちの用途に合わせて、適切に検証し、改変し、または意味のある修正を加えることなしに使うためのものではない。</li>
+        <li>出力は、診断、患者管理の判断、治療の提案、その他の直接の診療（精神と行動の健康を含む）を、そのまま知らせるためのものではない。</li>
+        <li>掲載されたベンチマークは、基礎的な能力を示すもので、特定の医療応用で安全だと示すものではない。ここにない誤りも起こりうる。</li>
+        <li>すべての出力は暫定とみなし、独立した検証、臨床的な突き合わせ、確立された研究開発の方法による、さらなる調査が必要である。</li>
+      </ul>
+      <p>「医師が検証する」という語そのものは、免責にはありません。近い記述は、開発者による検証と改変、出力に対する独立した検証と臨床的な突き合わせ、そして、引用した箇所を臨床家がソースと照合できる、という道具の説明です。臨床家（clinician）は、医師に限りません。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 860" role="img" aria-labelledby="med-fig-clinical">
+          <text class="kicker" x="16" y="26">診療に出す前</text>
+
+          <rect class="box" x="16" y="44" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="84">出発点のモデル</text>
+          <text class="body" x="32" y="122">そのまま診断に使わない</text>
+          <text class="body" x="32" y="156">治療の提案にも使わない</text>
+          <text class="muted" x="32" y="188">免責がそう書く</text>
+
+          <line class="arrow" x1="48" y1="224" x2="48" y2="252"/>
+          <polygon class="arrow-head" points="48,264 41,252 55,252"/>
+          <text class="body" x="68" y="256">開発者が</text>
+
+          <rect class="box-accent" x="16" y="280" width="328" height="200" rx="16"/>
+          <text class="t" x="32" y="316">検証し、改変する</text>
+          <text class="body" x="32" y="354">用途に合わせて行う</text>
+          <text class="body" x="32" y="388">計算コードは実行前に確認</text>
+          <text class="muted" x="32" y="422">モデルカードも確認する</text>
+          <text class="muted" x="32" y="454">ブログが案内している</text>
+
+          <rect class="box-warn" x="16" y="496" width="328" height="328" rx="16"/>
+          <text class="t" x="32" y="532">出力は暫定</text>
+          <text class="body" x="32" y="570">独立した検証</text>
+          <text class="body" x="32" y="604">臨床での突き合わせ</text>
+          <text class="body" x="32" y="638">さらに調査する</text>
+          <text class="muted" x="32" y="672">点数は安全性の証明ではない</text>
+          <text class="muted" x="32" y="706">ここにない誤りも起こりうる</text>
+          <text class="muted" x="32" y="740">「医師の検証」という語は</text>
+          <text class="muted" x="32" y="774">免責にはない</text>
+        </svg>
+        <figcaption id="med-fig-clinical">図. 免責が求める段取りです。開発者が検証して改変し、出力は暫定として、独立した検証と臨床的な突き合わせが必要だ、と書かれています。</figcaption>
+      </figure>
+      <p>始め方として、ブログはモデルカード（想定する用途、限界、データの由来、ベンチマーク）の確認、チュートリアル、開発者向けの作例集 HAI-DEF Cookbook を案内しています。このノートは、そのコードまでは追いません。</p>
+
+      <h2 id="tommy">トミーの視点</h2>
+      <div class="callout">
+        <p>ここから先は、出典の要約ではありません。院内でAIを使うときの一般的な観点との比較です。特定の院内システムを指していません。</p>
+      </div>
+      <p><strong>出典が示していること。</strong> MedGemma 2 は Gemma 4 が土台のオープンなモデルで、開発者が自分たちの基盤に載せて改変する。患者データを処理する場所が、その載せ先だと書いている。記録の参照は、モデルが FHIR や SQL の問い合わせを作る形である。臨床の計算は Python を書き、人が実行前に検証できる。スマホやオフライン端末向けの小さい版がある。出力は、診断や治療の判断にそのまま使わず、検証と臨床的な突き合わせが必要だ、と免責が書いている。</p>
+      <p><strong>そこから考えること。</strong> 院内のAIで先に問うのは、性能の点数より、データが外へ出るかです。出典が「処理する場所に載せる」と書いている点は、入力や記録を院外の一般サービスへ送らない、という院内の要件と同じ方向を向いています。26Bを院内サーバや、自組織用に区切ったクラウドで動かす話と、E4Bをオフラインの端末で試す話は、どちらも「外のサービスに預ける」前提ではありません。ただし、載せられることと、すでに院内で閉じていることは、別です。接続、ログ、追加学習の置き場所は、導入する側が決めます。</p>
+      <p>FHIRは、モデルがカルテそのものを内蔵している、という意味ではありません。問い合わせを作り、返ってきた履歴を考える、という形です。院内の記録がFHIRで出せるか、SQLで出せるかが、接続の条件になります。出せない記録は、この機能だけでは参照できません。</p>
+      <p>臨床利用の線は、院内のAIでも同じです。モデルの出力を、そのまま診療の判断にしない。出典は、その検証の主体を「開発者」と書き、突き合わせを「臨床的」と書いています。医師が一人で承認すれば足りる、とは書かれていません。院内で使うなら、誰がどのデータで検証し、どの出力を人が確認するかまでを、モデルの大きさとは別に決める必要があります。</p>
+
+      <h2 id="summary">まとめ</h2>
+      <ul>
+        <li>MedGemma 2 は、2026年12月3日に一般提供された、Gemma 4 が土台のオープンな健康モデルである。入力は複数の種類、出力は文章で、26B（一度に4B）と実効4Bの二つがある。</li>
+        <li>道具呼び出しで、FHIRやSQLの問い合わせ、臨床計算のPython、渡した資料の引用ができる。ブログの点数は、Gemma 4 との相対比較である。</li>
+        <li>患者データを処理する場所の基盤に載せて改変できる。26Bは院内サーバや区切ったクラウド向け、E4Bの4ビット混合版はスマホを含むオフラインの端末で作って試す用途である。</li>
+        <li>臨床にそのまま使わず、開発者が検証・改変し、出力は独立した検証と臨床的な突き合わせが必要だ、と免責が書いている。「医師の検証」という語自体は、免責にはない。</li>
+      </ul>
+
+      <h2 id="references">参考文献</h2>
+      <ul>
+        <li>Fereshteh Mahvar, Maddie Traverse, <a href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">Introducing MedGemma 2: Our most capable open model for health AI developers</a>（Google Research Blog、2026年12月3日）</li>
+      </ul>
+
+      <footer class="note-footer">
+        <p>このサイトは公開されています。機密や個人情報は書きません。</p>
+      </footer>
+    </article>
+  </div>
+</body>
+</html>
