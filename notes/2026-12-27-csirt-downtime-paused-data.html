@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>診療を止めない判断と、途中で止まったデータ｜学習ノート</title>
+  <meta name="description" content="Orlando HealthのArtex事案と、マイナポータル関連の不正アクセスを、病院のCSIRTが診療継続と途中データの扱いで何を見るか、公開情報の範囲で整理する。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e5b4a'/%3E%3Cpath d='M4 4.5h8M4 8h8M4 11.5h5' stroke='%23f7fffc' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="../index.html">← 学習ノートへ</a>
+    <article class="note">
+      <header>
+        <h1>診療を止めない判断と、途中で止まったデータ</h1>
+        <div class="meta">
+          <time datetime="2026-12-27">2026年12月27日</time>
+          <ul class="tags" aria-label="タグ">
+            <li>セキュリティ</li>
+            <li>医療</li>
+            <li>事業継続</li>
+          </ul>
+        </div>
+      </header>
+      <p class="note-lead">2026年12月下旬、米国の Orlando Health は AI を使った攻撃ツール Artex への対応を公表し、日本のデジタル庁はマイナポータルから使う電子申請などの不正アクセスを公表しました。病院のCSIRT（セキュリティの事故に対応するチーム）の目で、診療を続ける判断と、処理の途中で止まったデータの扱いを整理します。</p>
+      <div class="callout">
+        <p>情報の時点は2026年12月27日です。日付と数字は、末尾の出典にあるものだけを使っています。二つの公表は、別の出来事です。</p>
+      </div>
+
+      <h2 id="why">なぜこのテーマか</h2>
+      <p>病院では、システムを守ることと、目の前の診療を続けることが同時に問われます。危ない仕組みを止めれば広がりは抑えやすくなりますが、電子カルテや予約、処方が止まると、現場は紙と口頭に切り替えることになります。</p>
+      <p>もう一つの問いは、処理の途中で残ったデータです。申請や入力を途中でやめた記録、障害で書き込みが終わらなかった記録は、完了した記録とは別の場所に残ることがあります。残っているあいだは、守り続ける対象です。</p>
+      <p>CSIRTの一般的な役割は、事故を見つけ、影響を切り分け、広げないようにし、関係者へ伝え、診療などの業務を続けられるようにすることです。</p>
+
+      <h2 id="two">二つの公表</h2>
+      <p>Orlando Health の公表と、デジタル庁の公表は、国も対象の組織も発表の中身も違います。並べて読むのは、「何を止め、何を残すか」と「途中のデータはどこに残るか」という、防御側の問いです。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 760" role="img" aria-labelledby="csirt-fig-two">
+          <text class="kicker" x="16" y="26">並べて読む問い</text>
+
+          <rect class="box" x="16" y="44" width="328" height="250" rx="16"/>
+          <text class="kicker" x="32" y="76">米国・病院</text>
+          <text class="t" x="32" y="110">Orlando Health</text>
+          <text class="body" x="32" y="148">Artexへの防御を公表</text>
+          <text class="body" x="32" y="182">12月20日夜、一部を停止</text>
+          <text class="muted" x="32" y="216">救急はフロリダで開いている</text>
+          <text class="muted" x="32" y="250">12月26日、封じ込めと表明</text>
+
+          <rect class="box" x="16" y="310" width="328" height="250" rx="16"/>
+          <text class="kicker" x="32" y="342">日本・行政</text>
+          <text class="t" x="32" y="376">デジタル庁</text>
+          <text class="body" x="32" y="414">電子申請などの不正アクセス</text>
+          <text class="body" x="32" y="448">12月19日に検知し停止</text>
+          <text class="muted" x="32" y="482">漏えいの可能性を確認</text>
+          <text class="muted" x="32" y="516">人数は今後変わりうる</text>
+
+          <rect class="box-accent" x="16" y="576" width="328" height="156" rx="16"/>
+          <text class="t" x="32" y="612">共通して見る問い</text>
+          <text class="body" x="32" y="650">何を止め、何を残すか</text>
+          <text class="body" x="32" y="684">途中のデータはどこに残るか</text>
+        </svg>
+        <figcaption id="csirt-fig-two">図. 二つの公表です。重ねて見るのは、止める判断と、途中で残ったデータという防御側の問いです。</figcaption>
+      </figure>
+
+      <h2 id="orlando">Orlando Healthの公表</h2>
+      <p>Orlando Health の公式ページは、サイバー事案の更新を日付ごとに載せています。よくある質問では、Artex を、世界の組織に影響している AI を使ったハッキングの道具、と書いています。誰が使ったか、どの経路で入ったか、患者や職員のデータが取られたかは、公式ページには書かれていません。</p>
+      <p>同じよくある質問は、12月20日の夜、患者、職員、組織を守るために、一部の技術システムを意図してオフラインにした、と書いています。理由は念のため、という趣旨です。Daily Ridge の12月25日の記事も、公式ページを引き、12月20日夜の停止だと書いています。Orlando Sentinel は12月24日、病院側が「AI-enabled」なサイバー攻撃を認めた、と報じています。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 980" role="img" aria-labelledby="csirt-fig-oh-time">
+          <text class="kicker" x="16" y="26">公式ページの日付</text>
+
+          <rect class="box" x="16" y="44" width="328" height="150" rx="16"/>
+          <text class="kicker" x="32" y="76">12月20日夜</text>
+          <text class="t" x="32" y="110">一部システムを停止</text>
+          <text class="muted" x="32" y="148">患者と職員を守るため</text>
+
+          <rect class="box" x="16" y="210" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="242">12月23日</text>
+          <text class="t" x="32" y="276">脅威は大きく抑えた</text>
+          <text class="body" x="32" y="314">復旧は数日から数週間</text>
+          <text class="muted" x="32" y="348">診療は継続、と記載</text>
+
+          <rect class="box-warn" x="16" y="394" width="328" height="168" rx="16"/>
+          <text class="kicker" x="32" y="426">12月24日・25日</text>
+          <text class="t" x="32" y="460">Artexへの防御</text>
+          <text class="body" x="32" y="498">25日も封じ込めを継続</text>
+          <text class="muted" x="32" y="532">紙の処方箋などを案内</text>
+
+          <rect class="box-accent" x="16" y="578" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="610">12月26日</text>
+          <text class="t" x="32" y="644">封じ込めできたと考える</text>
+          <text class="body" x="32" y="682">安全確認のあと復旧計画</text>
+          <text class="muted" x="32" y="716">全面復旧の日付は未発表</text>
+          <text class="muted" x="32" y="748">最新の公式更新はこの日</text>
+
+          <rect class="box" x="16" y="794" width="328" height="156" rx="16"/>
+          <text class="t" x="32" y="830">救急は開いている</text>
+          <text class="body" x="32" y="868">フロリダの救急外来</text>
+          <text class="muted" x="32" y="902">公式ページの案内</text>
+        </svg>
+        <figcaption id="csirt-fig-oh-time">図. Orlando Health の公式更新です。12月25日は封じ込めの途中、12月26日は封じ込めできたと考える、と書いています。全面復旧の日付は、12月27日時点でも出ていません。</figcaption>
+      </figure>
+      <p>12月23日の更新は、脅威を大きく抑えた、システムの戻し方は数日から数週間かかりうる、と書いています。同じ更新は、すべての施設が処置、検査、入院、専門診療、外来を含む重要なケアを続け、独立型の救急も十分に機能している、としています。</p>
+      <p>12月24日の更新で、Artex という名前が出ます。MyChart（患者向けの記録閲覧）は、一部の健康情報が見られるようになった一方、予約、支払い、処方の再依頼はまだ使えない、とあります。</p>
+      <p>12月25日の更新は、Artex の脅威の封じ込めが進んでいる、止めたシステムを戻す前に必要な段階だ、と書いています。同じ日の案内では、政府機関の許可を得て紙の処方箋を使い、用紙には特別に認められた透かしが必要で、記入漏れなく書く、とあります。電子カルテの事業者 Epic が、安全な Chromebook を400台届ける、とも書いています。Daily Ridge は同日、封じ込めが続いており、フロリダの救急外来は Lakeland を含めて開いている、全面復旧の日付は出ていない、と公式ページを引いて書いています。</p>
+      <p>12月26日の公式更新は、これまでの調査に基づき、事案は封じ込めできたと考える、と書いています。相談先と協力してシステムがきれいだという確認を得てから、Epic を含む外部の事業者と復旧の計画を始める、という順番です。WESH と WFTV の同日の記事も、この更新を伝え、復旧の時期は示されなかった、と書いています。食堂の支払い端末は再び動き、給与は予定どおり処理する、とも公式は書いています。</p>
+      <p>ページ上部の案内は、フロリダの Orlando Health の救急外来はすべて開いている、です。12月27日時点の公式ページでは、12月26日の更新が最新です。</p>
+
+      <h2 id="stop">止めるか、残すか</h2>
+      <p>公式が書いた判断は、一部のシステムを念のため意図して止めた、ということです。救急は開き、紙の処方箋や、閲覧できる範囲の MyChart など、代替の手段を案内しています。12月26日の「封じ込め」の次には、安全の確認と、事業者との復旧計画が置かれています。</p>
+      <p>以下は、病院のCSIRTが一般に見る順番です。Orlando Health が、どのシステムをどの基準で止めたかの内部基準は、公開されていません。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 1040" role="img" aria-labelledby="csirt-fig-stop">
+          <text class="kicker" x="16" y="26">診療を先に置く</text>
+
+          <rect class="box" x="16" y="44" width="328" height="136" rx="16"/>
+          <text class="t" x="32" y="84">異常や攻撃の疑い</text>
+          <text class="body" x="32" y="122">まず影響の範囲を見る</text>
+          <text class="muted" x="32" y="154">診療への影響も同時に見る</text>
+
+          <line class="arrow" x1="48" y1="192" x2="48" y2="220"/>
+          <polygon class="arrow-head" points="48,232 41,220 55,220"/>
+          <text class="body" x="68" y="224">二つに分ける</text>
+
+          <rect class="box-warn" x="16" y="248" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="280">広がりうるもの</text>
+          <text class="t" x="32" y="314">一部を止める・切る</text>
+          <text class="body" x="32" y="352">念のための停止もある</text>
+          <text class="muted" x="32" y="386">公式は一部システム</text>
+          <text class="muted" x="32" y="418">診療全体の停止ではない</text>
+
+          <rect class="box-accent" x="16" y="464" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="496">診療に要るもの</text>
+          <text class="t" x="32" y="530">救急とケアは続ける</text>
+          <text class="body" x="32" y="568">紙、口頭、閲覧の代替</text>
+          <text class="muted" x="32" y="602">公式は救急の開院を案内</text>
+          <text class="muted" x="32" y="634">代替の条件も公表</text>
+
+          <rect class="box" x="16" y="680" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="716">止めたあとも診療は続く</text>
+          <text class="body" x="32" y="754">現場が迷わない案内</text>
+          <text class="muted" x="32" y="788">偽の連絡への注意も出す</text>
+          <text class="muted" x="32" y="820">復旧の日付は急がない</text>
+
+          <rect class="box-accent" x="16" y="864" width="328" height="148" rx="16"/>
+          <text class="t" x="32" y="900">戻す前に確かめる</text>
+          <text class="body" x="32" y="938">きれいだという確認</text>
+          <text class="muted" x="32" y="972">そのあと事業者と計画</text>
+        </svg>
+        <figcaption id="csirt-fig-stop">図. 止める判断と、診療を残す判断を分けて見る流れです。下の二つは、Orlando Health が公表した順番、つまり安全確認のあとで復旧計画、に合わせています。</figcaption>
+      </figure>
+      <p>一般的なCSIRTの仕事として読むと、止める対象は感染が疑われる端末や、外部とつながる一部の仕組みになりやすく、残す対象は救急、病棟、検査など、今この瞬間のケアになりやすい、と考えられます。残す側では、紙の記録、口頭の指示、あとから電子に戻す手順が必要です。紙の処方箋の条件を公表したのは、現場と薬局が同じルールで代替を使うため、と読めます。</p>
+      <p>公式は、職員向けに IT 部門がパスワード再設定を求めるショートメッセージは送らない、患者向けには病院職員を装う詐欺に注意する、とも書いています。システムが止まっているあいだは、いつもと違う連絡が増えるので、確認の窓口を一本にする、という案内です。</p>
+
+      <h2 id="myna">マイナポータル関連の公表</h2>
+      <p>デジタル庁は2026年12月25日、マイナポータルを利用した電子申請システムと、法人設立等ワンストップサービスへの不正アクセスがあり、個人情報の一部が外部に漏えいした可能性がある、と発表しました。令和8年12月19日に、マイナポータルから使う申請システムで複数のエラーを検知し、調査の結果、不正アクセスが判明した、とあります。同日中に、予防的な対応も含めて、二つのサービスを停止した、としています。</p>
+      <p>よくある質問は、12月19日に不正アクセスを検知し当日中に遮断した、原因は調査中、と書いています。マイナビニュースの12月26日の記事は、デジタル庁が手口を精査中で、セキュリティの観点からも非公表としている、と伝えています。</p>
+      <p>漏えいの可能性が確認された情報は、主に自治体への電子申請システムと法人設立等ワンストップサービスに関連する申請データで、申請を完了せずに中断した際のデータなどの一部、と公式は書いています。氏名、住所、メールアドレス、電話番号のほか、一部の申請者のマイナンバーや口座番号が含まれる、としています。数字は今後の調査で変わりうる、と注記しています。</p>
+      <div class="sheet">
+        <h3>公式が示した、漏えいの可能性のある人数</h3>
+        <dl class="facts">
+          <dt>総数</dt>
+          <dd>約30万人。今後の調査で変わりうる。</dd>
+          <dt>氏名、住所等</dt>
+          <dd>約30万人。</dd>
+          <dt>マイナンバー</dt>
+          <dd>0.9万人。</dd>
+          <dt>口座番号</dt>
+          <dd>1.1万人。申請書に書かれた番号。預金額などは流出していない。</dd>
+          <dt>メール、電話</dt>
+          <dd>集計中。</dd>
+        </dl>
+      </div>
+      <p>TBS CROSS DIG with Bloomberg の12月25日の記事も、同じ発表を伝え、9000人のマイナンバーと1万1000人の口座番号、メールと電話は集計中、預金額などは流出していない、と書いています。二次被害は、現時点で確認されていない、と公式は書いています。</p>
+      <p>公式は、対象者を特定して順次通知する予定、としています。よくある質問では、通知の時期はまだ確定していない、としています。復旧は、調査の全容把握が終わったあと、2027年1月のできるだけ早い時期を目指す、です。停止中の手続きは、自治体などの窓口や郵送で行うよう案内しています。医療費や税など自分の情報を見る機能、マイナ保険証、マイナンバーカードは使える、公金受取口座への影響はない、ともよくある質問は書いています。</p>
+      <p>発表ページの図の説明文は、不正アクセスが確認されたシステムを電子申請システム（ぴったりサービス）と法人設立等ワンストップサービスとし、ほかの仕組みとのあいだに遮断の印がある、と書いています。よくある質問も、マイナポータル本体やマイナ保険証の仕組みへの不正アクセスはない、としています。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 900" role="img" aria-labelledby="csirt-fig-myna">
+          <text class="kicker" x="16" y="26">公式が切り分けた範囲</text>
+
+          <rect class="box-warn" x="16" y="44" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="76">不正アクセスを確認</text>
+          <text class="t" x="32" y="110">電子申請など</text>
+          <text class="body" x="32" y="148">ぴったりサービス</text>
+          <text class="body" x="32" y="182">法人設立ワンストップ</text>
+          <text class="muted" x="32" y="216">12月19日に停止</text>
+
+          <rect class="box-accent" x="16" y="260" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="292">不正アクセスはない</text>
+          <text class="t" x="32" y="326">本体とマイナ保険証</text>
+          <text class="body" x="32" y="364">自分の情報の閲覧は可</text>
+          <text class="muted" x="32" y="398">カードの仕組みも侵害なし</text>
+          <text class="muted" x="32" y="430">よくある質問の説明</text>
+
+          <rect class="box" x="16" y="476" width="328" height="186" rx="16"/>
+          <text class="t" x="32" y="512">対象データの中心</text>
+          <text class="body" x="32" y="550">申請を完了せず</text>
+          <text class="body" x="32" y="584">中断した際のデータ等</text>
+          <text class="muted" x="32" y="618">公式の「等の一部」</text>
+
+          <rect class="box" x="16" y="678" width="328" height="186" rx="16"/>
+          <text class="t" x="32" y="714">まだ調査中</text>
+          <text class="body" x="32" y="752">原因、対象者、件数</text>
+          <text class="body" x="32" y="786">メールと電話は集計中</text>
+          <text class="muted" x="32" y="820">復旧は2027年1月を目指す</text>
+        </svg>
+        <figcaption id="csirt-fig-myna">図. デジタル庁の発表とよくある質問が切り分けた範囲です。漏えいは可能性として書かれ、人数は確定値ではありません。</figcaption>
+      </figure>
+
+      <h2 id="paused">途中で止まったデータ</h2>
+      <p>公式の表現は、「申請を完了せずに中断した際のデータ等の一部」です。日経クロステックの12月25日の記事は、大部分が電子申請の中断データの一部などで、申請が終わっていればデータは残っていないため対象外、とデジタル庁の説明を伝えています。法人設立等ワンストップサービスに関連する申請データは対象としている、とも書いています。</p>
+      <p>マイナビニュースの12月26日の記事は、デジタル庁の説明として、次のように書いています。ぴったりサービスでは、途中で中断したときに再開できる機能があり、そのとき保存されていたデータの一部が不正に取得された可能性がある。完了した申請は、データが自治体などへ送られて削除されるため、漏えいの範囲の外になる。法人設立等ワンストップサービスでは、中断して再開する機能はなく、通常の申請が完了した申請者の情報も漏えいした可能性がある。どの申請者のデータか、2017年秋の開始以降どこまでの中断データが残っていたか、保存の仕様と期間は、調査と今後の検討の対象である。</p>
+      <p>12月26日のこの説明は、報道が伝えたデジタル庁の話です。12月27日時点で、デジタル庁の新しい報道発表は12月25日のものが最新です。</p>
+      <figure class="figure">
+        <svg class="diagram" viewBox="0 0 360 1080" role="img" aria-labelledby="csirt-fig-paused">
+          <text class="kicker" x="16" y="26">途中の記録を追う</text>
+
+          <rect class="box" x="16" y="44" width="328" height="120" rx="16"/>
+          <text class="t" x="32" y="84">入力や申請が始まる</text>
+          <text class="muted" x="32" y="122">氏名や連絡先などが入る</text>
+
+          <line class="arrow" x1="48" y1="176" x2="48" y2="204"/>
+          <polygon class="arrow-head" points="48,216 41,204 55,204"/>
+          <text class="body" x="68" y="208">完了したか、途中か</text>
+
+          <rect class="box-accent" x="16" y="232" width="328" height="200" rx="16"/>
+          <text class="kicker" x="32" y="264">完了した記録</text>
+          <text class="t" x="32" y="298">次の場所へ渡す</text>
+          <text class="body" x="32" y="336">渡したあと消す設計なら</text>
+          <text class="muted" x="32" y="370">残り続ける対象から外れる</text>
+          <text class="muted" x="32" y="402">報道が伝える説明</text>
+
+          <rect class="box-warn" x="16" y="448" width="328" height="232" rx="16"/>
+          <text class="kicker" x="32" y="480">途中で止まった記録</text>
+          <text class="t" x="32" y="514">再開用に残ることがある</text>
+          <text class="body" x="32" y="552">公式は中断データ等</text>
+          <text class="body" x="32" y="586">の一部、と書いている</text>
+          <text class="muted" x="32" y="620">残る期間は調査中</text>
+          <text class="muted" x="32" y="652">2017年以降かも精査</text>
+
+          <rect class="box" x="16" y="696" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="732">障害で処理が止まった分</text>
+          <text class="body" x="32" y="770">書きかけ、送りかけ</text>
+          <text class="muted" x="32" y="804">完了扱いにしない</text>
+          <text class="muted" x="32" y="836">所在を別に確認する</text>
+
+          <rect class="box-accent" x="16" y="880" width="328" height="168" rx="16"/>
+          <text class="t" x="32" y="916">残すなら守り、期限を切る</text>
+          <text class="body" x="32" y="954">不要なら消す手順を決める</text>
+          <text class="muted" x="32" y="988">対象者への通知も別に要る</text>
+        </svg>
+        <figcaption id="csirt-fig-paused">図. 完了した記録と、途中で止まった記録を分けて追う流れです。マイナポータル関連では、公式が中断データを中心に挙げ、保存期間は調査中です。病院の障害時の書きかけは、一般的な確認項目として下に置いています。</figcaption>
+      </figure>
+      <p>病院で同じ問いを置くと、次のようになります。電子カルテや部門システムが止まったとき、入力の途中だった記録はどこに残るか。再開用の一時保存はあるか。完了して次のシステムへ渡したあと、元の場所から消えるか。保存の期限はあるか。障害の直前に書きかけだった記録を、あとから正しい記録として戻せるか。</p>
+      <p>途中データを残すことは、再開の助けになります。残すなら、誰が読めるか、いつ消すか、事故のときに範囲を説明できるか、までを決めておく必要があります。デジタル庁は、保存の仕様と期間を確認して今後検討する、と報道されています。検討の結果は、12月27日時点では出ていません。</p>
+
+      <h2 id="known">いま分かっていること</h2>
+      <div class="sheet">
+        <h3>2026年12月27日時点</h3>
+        <dl class="facts">
+          <dt>公表済み</dt>
+          <dd>Orlando Health は12月20日夜に一部システムを止め、12月24日に Artex への防御を公表した。12月26日に、封じ込めできたと考える、と書いた。フロリダの救急外来は開いている。</dd>
+          <dt>公表済み</dt>
+          <dd>デジタル庁は12月25日、電子申請システムと法人設立等ワンストップサービスへの不正アクセスと、個人情報漏えいの可能性を発表した。検知と停止は12月19日。</dd>
+          <dt>調査中</dt>
+          <dd>Orlando Health について、侵入の経路、データの持ち出し、全面復旧の日付。マイナポータル関連について、原因、対象者、メールと電話の件数、保存期間、通知の時期。</dd>
+          <dt>一般的な備え</dt>
+          <dd>病院では、止める範囲と残す診療を分け、代替手段を先に案内する。途中データは、完了データと別に所在、保存期限、削除を決める。</dd>
+        </dl>
+      </div>
+
+      <h2 id="csirt">CSIRTの一般的な役割として読む</h2>
+      <p>以下は、公開された二つの事案から、病院のCSIRTが一般に確認する項目です。</p>
+      <p>出典が示しているのは、次のことです。Orlando Health は、一部システムを念のため止め、救急を含むケアを続け、紙の処方箋などの代替を案内した。12月25日は封じ込めの途中、12月26日は封じ込めできたとし、安全確認のあとで復旧計画に進む、と書いた。デジタル庁は、申請の途中データなどを中心に漏えいの可能性を示し、原因は調査中、停止中は窓口や郵送で手続きする、と案内した。マイナポータル本体やマイナ保険証は使える、とも書いた。</p>
+      <p>病院のCSIRTは、技術の封じ込めだけを見て終わりにしません。止めたシステムごとに、現場が何で代替するかを、診療側と同じ言葉で出します。救急を開ける、紙で処方する、あとから電子へ戻す、という案内は、防御の一部です。戻す判断では、攻撃が止まったように見えることと、システムがきれいだと確認できたことを分けます。Orlando Health の12月26日の文は、その順番を外に向けて書いています。</p>
+      <p>データの側では、完了した記録だけを台帳に載せると、途中の記録が抜けます。障害や停止のあとで最初に探すのは、書きかけ、送りかけ、再開待ちの保存です。残す理由が再開のためなら、保存期間と削除の条件を、平常時から決めておきます。事故のあとに、どこまで残っていたかを調べ始めると、通知の範囲も遅れます。</p>
+      <p>外への伝え方では、使える機能と使えない機能を分けて書くことが、混乱を減らします。デジタル庁は、申請は止まっているが、自分の情報の閲覧やマイナ保険証は使える、と分けました。Orlando Health は、MyChart の一部は使えるが、予約などはまだ、と分けました。あわせて、職員や官公庁を装う連絡への注意を出しています。</p>
+
+      <h2 id="summary">まとめ</h2>
+      <ul>
+        <li>Orlando Health は12月20日夜に一部システムを止め、12月24日に Artex（AIを使ったハッキングの道具）への防御を公表した。12月25日は封じ込めの途中、12月26日は封じ込めできたと考える、と公式が書いた。全面復旧の日付は12月27日時点でもない。フロリダの救急外来は開いている。</li>
+        <li>デジタル庁は12月25日、マイナポータルから使う電子申請システムと法人設立等ワンストップサービスへの不正アクセスを発表した。検知と停止は12月19日。漏えいの可能性があるのは約30万人分などで、数字は変わりうる。対象の中心は、申請を完了せず中断した際のデータ等の一部である。</li>
+        <li>病院のCSIRTが見る判断は、広がりうる一部を止めることと、救急などの診療を代替手段で続けることを分けることである。戻す前に、安全の確認を置く。</li>
+        <li>途中で止まったデータは、完了した記録とは別に、残る場所、保存の期限、削除、事故時の通知範囲を決めておく。二つの公表は、別の出来事として読む。</li>
+      </ul>
+
+      <h2 id="references">参考文献</h2>
+      <ul>
+        <li>Orlando Health, <a href="https://www.orlandohealth.com/updates">Cyber Event Updates</a>（公式。12月23日から12月26日の更新と、よくある質問）</li>
+        <li>Cristóbal Reyes, <a href="https://www.orlandosentinel.com/2026/12/24/orlando-health-acknowledges-ai-enabled-cyberattack-on-health-system/">Orlando Health acknowledges ‘AI-enabled’ cyberattack on health system</a>（Orlando Sentinel、2026年12月24日公開、12月25日更新）</li>
+        <li>Daily Ridge Newsroom, <a href="https://dailyridge.com/2026/12/25/orlando-health-cyberattack-lakeland-ers-open/">Orlando Health Says It Is Still Containing Artex Cyberattack; All Florida ERs, Including Lakeland, Remain Open</a>（Daily Ridge、2026年12月25日）</li>
+        <li>Christian Bussiere, <a href="https://www.wesh.com/article/orlando-health-cyberattack-contained-system-restoration/74796422">Orlando Health says cyberattack contained, prepares for system restoration</a>（WESH、2026年12月26日）</li>
+        <li>Valerie Boey, <a href="https://www.wftv.com/news/local/orlando-health-says-cyberattack-is-contained-begins-planning-system-restoration/PQJJ54ZRPBGVLFUNTTWK7VEEXY/">Orlando Health says cyberattack is contained, begins planning system restoration</a>（WFTV、2026年12月26日）</li>
+        <li>デジタル庁, <a href="https://www.digital.go.jp/press/20261225_01">マイナポータルを利用した電子申請システム及び法人設立等ワンストップサービスへの不正アクセスによる個人情報の漏えいの可能性について</a>（2026年12月25日）</li>
+        <li>デジタル庁, <a href="https://www.digital.go.jp/press/20261225_01/FAQ">本事案に関するFAQ</a></li>
+        <li>伊藤小巻、エディ・ダン, <a href="https://newsdig.tbs.co.jp/articles/withbloomberg/3184549?display=1">マイナポータルで約30万人の個人情報漏えいか－不正アクセスで</a>（TBS CROSS DIG with Bloomberg、2026年12月25日）</li>
+        <li>大豆生田崇志, <a href="https://xtech.nikkei.com/atcl/nxt/news/24/03521/">マイナポータル経由の申請システムに不正アクセス、約30万人の情報漏洩恐れ</a>（日経クロステック、2026年12月25日）</li>
+        <li>小山安博, <a href="https://news.mynavi.jp/article/20261226-5605184/">マイナポータルで約30万人の個人情報が漏えいした件についてデジタル庁が釈明</a>（マイナビニュース、2026年12月26日）</li>
+      </ul>
+
+      <footer class="note-footer">
+        <p>このサイトは公開されています。機密や個人情報は書きません。</p>
+      </footer>
+    </article>
+  </div>
+</body>
+</html>
